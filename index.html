@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>수중운동 센터 - 1:1 예약</title>
+    <title>수중운동 센터 - 통합 예약 및 관리 시스템</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Pretendard 폰트 -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- SheetJS (엑셀 다운로드 엔진) -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
@@ -26,7 +28,6 @@
             opacity: 0.5;
             cursor: not-allowed !important;
         }
-        /* 선택된 참고사항 단일 버튼 스타일 */
         .active-chip {
             border-color: #0284c7 !important;
             background-color: #e0f2fe !important;
@@ -41,14 +42,13 @@
         .floating { animation: float 3s ease-in-out infinite; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-sky-100 via-teal-50 to-blue-100 min-h-screen flex justify-center items-center p-3 sm:p-6">
+<body class="bg-gradient-to-br from-sky-100 via-teal-50 to-blue-100 min-h-screen flex justify-center items-center p-3 sm:p-6 transition-all duration-300">
 
-    <!-- 모바일 프레임 컨테이너 -->
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/60 relative backdrop-blur-sm min-h-[620px] flex flex-col justify-between">
+    <!-- 반응형 메인 컨테이너 (고객화면: max-w-md / 관리자모드: max-w-5xl 확장) -->
+    <div id="mainContainer" class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/60 relative backdrop-blur-sm min-h-[620px] flex flex-col justify-between transition-all duration-300">
 
-        <!-- ================= [STEP 1] 첫 인트로 화면 ================= -->
+        <!-- ================= [화면 1] 인트로 화면 ================= -->
         <div id="screenIntro" style="display: flex;" class="p-8 flex-col items-center justify-center text-center my-auto space-y-6">
-            <!-- 흰색 배경의 깔끔한 로고 카드 -->
             <div class="floating w-36 h-36 bg-white rounded-3xl p-4 shadow-xl border border-slate-100 flex items-center justify-center overflow-hidden">
                 <img src="logo.png" alt="센터 로고" onerror="this.style.display='none'; document.getElementById('defaultLogoIcon').style.display='block';" class="w-full h-full object-contain">
                 <div id="defaultLogoIcon" style="display: none;" class="text-sky-500 text-5xl">🏊‍♂️</div>
@@ -66,7 +66,6 @@
                 </p>
             </div>
 
-            <!-- 터치 버튼 -->
             <button type="button" onclick="startApp()" 
                 class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-lg py-4 px-6 rounded-2xl shadow-lg shadow-sky-300/50 transition-all transform active:scale-95 flex items-center justify-center gap-2">
                 <span>예약 시작하기</span>
@@ -74,7 +73,7 @@
             </button>
         </div>
 
-        <!-- ================= [STEP 2] 회원가입 / 정보수정 화면 ================= -->
+        <!-- ================= [화면 2] 회원가입 / 정보수정 ================= -->
         <div id="screenRegister" style="display: none;" class="p-6 sm:p-8 space-y-5">
             <div class="text-center border-b pb-4">
                 <span id="profileBadge" class="text-xs font-bold text-sky-600 uppercase tracking-widest">회원 등록</span>
@@ -83,7 +82,6 @@
             </div>
 
             <form id="profileForm" class="space-y-4">
-                <!-- 이름 입력 (수정 시 잠김) -->
                 <div>
                     <div class="flex justify-between items-center mb-1">
                         <label class="block text-xs font-bold text-slate-700">참가자(학생) 성명</label>
@@ -95,14 +93,12 @@
                         class="w-full p-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition">
                 </div>
 
-                <!-- 연락처 입력 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">연락처 (본인 또는 보호자)</label>
                     <input type="tel" id="regPhone" placeholder="010-0000-0000" required
                         class="w-full p-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-sky-500 focus:bg-white">
                 </div>
 
-                <!-- 나이 및 바우처 -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">대상자 나이 (만 나이)</label>
@@ -130,10 +126,9 @@
             </form>
         </div>
 
-        <!-- ================= [STEP 3] 실시간 수중운동 예약 화면 ================= -->
+        <!-- ================= [화면 3] 고객 실시간 예약 화면 ================= -->
         <div id="screenReservation" style="display: none;" class="p-6 sm:p-8 flex-col justify-between space-y-4">
             
-            <!-- 상단 바: 로그인 정보 및 정보수정 버튼 -->
             <div class="flex justify-between items-center bg-gradient-to-r from-sky-50 to-blue-50 p-3.5 rounded-2xl border border-sky-200">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">
@@ -153,24 +148,19 @@
             </div>
 
             <form id="reservationForm" class="space-y-4">
-                
-                <!-- 1. 날짜 선택 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">📅 1. 예약 날짜 선택</label>
                     <input type="date" id="dateInput" required 
                         class="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:border-sky-500 focus:bg-white">
                 </div>
 
-                <!-- 2. 프로그램 선택 (1:1 실시간 정원 & 단 1개 선택 토글) -->
                 <div>
                     <div class="flex justify-between items-center mb-1.5">
-                        <label class="block text-xs font-bold text-slate-700">🏊‍♂️ 2. 프로그램 및 시간 (1인 1타임 선택)</label>
+                        <label class="block text-xs font-bold text-slate-700">🏊‍♂️ 2. 프로그램 및 시간 (1인 1타임)</label>
                         <span id="realtimeIndicator" class="text-xs text-sky-600 font-bold animate-pulse">● 실시간 조회중</span>
                     </div>
 
                     <div class="space-y-2.5" id="programContainer">
-                        
-                        <!-- 1) 재활 오전 -->
                         <button type="button" data-program="수중(재활)운동 - 오전" 
                             class="program-btn w-full p-3.5 border-2 border-slate-200 rounded-2xl text-left flex justify-between items-center transition bg-white hover:border-sky-400">
                             <div>
@@ -180,7 +170,6 @@
                             <span class="status-badge bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1 rounded-lg">예약가능</span>
                         </button>
 
-                        <!-- 2) 재활 오후 -->
                         <button type="button" data-program="수중(재활)운동 - 오후" 
                             class="program-btn w-full p-3.5 border-2 border-slate-200 rounded-2xl text-left flex justify-between items-center transition bg-white hover:border-sky-400">
                             <div>
@@ -190,7 +179,6 @@
                             <span class="status-badge bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1 rounded-lg">예약가능</span>
                         </button>
 
-                        <!-- 3) 스쿠버 오전 -->
                         <button type="button" data-program="수중운동(스킨스쿠버 해양) - 오전" 
                             class="program-btn w-full p-3.5 border-2 border-slate-200 rounded-2xl text-left flex justify-between items-center transition bg-white hover:border-sky-400">
                             <div>
@@ -200,7 +188,6 @@
                             <span class="status-badge bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1 rounded-lg">예약가능</span>
                         </button>
 
-                        <!-- 4) 스쿠버 오후 -->
                         <button type="button" data-program="수중운동(스킨스쿠버 해양) - 오후" 
                             class="program-btn w-full p-3.5 border-2 border-slate-200 rounded-2xl text-left flex justify-between items-center transition bg-white hover:border-sky-400">
                             <div>
@@ -213,13 +200,11 @@
                     <input type="hidden" id="selectedProgram" required>
                 </div>
 
-                <!-- ⭐ 3. 지도 강사 참고사항 (스킨스쿠버 추가 + 1개만 단일 선택) ⭐ -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         📝 지도 강사 참고사항 <span class="text-sky-600 font-bold">(1개만 선택)</span>
                     </label>
                     
-                    <!-- 6개 버튼 깔끔한 3열 배치 -->
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" onclick="selectSingleNote(this, '수중놀이')" 
                             class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
@@ -247,14 +232,12 @@
                         </button>
                     </div>
 
-                    <!-- '기타' 선택 시 나타나는 상세 입력창 -->
                     <div id="etcInputWrapper" style="display: none;" class="mt-2.5">
                         <input type="text" id="etcNoteInput" placeholder="장애유형, 거동상태, 특이사항 등을 적어주세요."
                             class="w-full p-3 bg-white border-2 border-sky-400 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-200">
                     </div>
                 </div>
 
-                <!-- 예약 신청 버튼 -->
                 <button type="submit" id="submitBtn"
                     class="w-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-xl shadow-blue-300/50 transition transform active:scale-95">
                     예약 완료하기
@@ -262,15 +245,74 @@
             </form>
         </div>
 
-        <!-- 하단 푸터 바 -->
-        <footer class="p-3 text-center text-[11px] text-slate-400 border-t border-slate-100">
-            실시간 1:1 예약 시스템 • 스포츠강좌이용권 공식 가맹시설
+        <!-- ================= [화면 4] 관리자 대시보드 화면 (통합) ================= -->
+        <div id="screenAdmin" style="display: none;" class="p-4 sm:p-6 space-y-5">
+            <!-- 관리자 헤더 바 -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
+                <div class="flex items-center gap-2">
+                    <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-md">ADMIN</span>
+                    <h2 class="text-xl font-black text-slate-800">센터 관리자 모드</h2>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="downloadExcel()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow flex items-center justify-center gap-1">
+                        📊 엑셀 다운로드
+                    </button>
+                    <button onclick="exitAdminMode()" class="flex-1 sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                        ⬅ 예약창 닫기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 날짜 필터 및 통계 -->
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <label class="text-xs font-bold text-slate-600">📅 날짜:</label>
+                    <input type="date" id="adminFilterDate" class="p-2 border border-slate-300 rounded-lg text-xs font-bold bg-white">
+                    <button onclick="setAdminToday()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-lg">오늘</button>
+                    <button onclick="showAllAdminDates()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-lg">전체</button>
+                </div>
+                <div class="flex gap-3 text-xs w-full md:w-auto justify-end">
+                    <span class="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-lg font-bold">총 예약: <b id="adminTotalCount">0</b></span>
+                    <span class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg font-bold">출석 완료: <b id="adminAttendedCount">0</b></span>
+                </div>
+            </div>
+
+            <!-- 예약 목록 테이블 -->
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl shadow-sm bg-white max-h-[460px] overflow-y-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="bg-slate-100 text-slate-600 sticky top-0 border-b">
+                        <tr>
+                            <th class="p-3">일자</th>
+                            <th class="p-3">프로그램</th>
+                            <th class="p-3">성명(나이)</th>
+                            <th class="p-3">연락처</th>
+                            <th class="p-3">구분</th>
+                            <th class="p-3">참고사항</th>
+                            <th class="p-3 text-center">출석</th>
+                            <th class="p-3 text-center">취소</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="8" class="text-center py-8 text-slate-400">데이터를 불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= 하단 공통 푸터 (관리자 접속 버튼 포함) ================= -->
+        <footer class="p-3.5 bg-slate-50/80 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500 rounded-b-3xl">
+            <span>© 수중운동 바우처 센터</span>
+            <!-- ⭐ 클릭 시 PIN 입력 후 관리자 모드로 전환 ⭐ -->
+            <button type="button" onclick="enterAdminMode()" class="text-slate-500 hover:text-sky-600 font-bold transition flex items-center gap-1 bg-white px-2 py-1 rounded-md border border-slate-200 shadow-2xs">
+                <span>🔒 관리자 모드</span>
+            </button>
         </footer>
+
     </div>
 
     <!-- 스크립트 로직 -->
     <script>
-        // 1. Firebase 설정
+        // 1. Firebase 초기화
         const firebaseConfig = {
             apiKey: "AIzaSyAYUPD866jEhz00UqFN7qdiWW1uo-fsCyQ",
             authDomain: "aqua-reservation.firebaseapp.com",
@@ -283,7 +325,10 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // 2. 인트로 및 프로필 제어
+        // 관리자 접속 비밀번호 (원하시는 4자리로 변경 가능)
+        const ADMIN_PIN = "1234";
+
+        // ================= 고객용 화면 흐름 =================
         function startApp() {
             document.getElementById('screenIntro').style.display = 'none';
             const saved = getSavedProfile();
@@ -303,8 +348,7 @@
         }
 
         function openRegisterProfile() {
-            document.getElementById('screenIntro').style.display = 'none';
-            document.getElementById('screenReservation').style.display = 'none';
+            hideAllScreens();
             document.getElementById('screenRegister').style.display = 'block';
 
             document.getElementById('profileBadge').innerText = "회원 등록";
@@ -323,7 +367,7 @@
             const saved = getSavedProfile();
             if (!saved) return;
 
-            document.getElementById('screenReservation').style.display = 'none';
+            hideAllScreens();
             document.getElementById('screenRegister').style.display = 'block';
 
             document.getElementById('profileBadge').innerText = "정보 수정";
@@ -344,7 +388,7 @@
         }
 
         function showReservationScreen(profile) {
-            document.getElementById('screenRegister').style.display = 'none';
+            hideAllScreens();
             document.getElementById('screenReservation').style.display = 'block';
 
             document.getElementById('displayUserName').innerText = profile.name;
@@ -352,6 +396,18 @@
             document.getElementById('displayVoucher').innerText = profile.voucher;
 
             initReservationLogic();
+        }
+
+        function hideAllScreens() {
+            document.getElementById('screenIntro').style.display = 'none';
+            document.getElementById('screenRegister').style.display = 'none';
+            document.getElementById('screenReservation').style.display = 'none';
+            document.getElementById('screenAdmin').style.display = 'none';
+            
+            // 일반화면 컨테이너 크기로 복귀
+            const container = document.getElementById('mainContainer');
+            container.classList.remove('max-w-5xl');
+            container.classList.add('max-w-md');
         }
 
         document.getElementById('profileForm').addEventListener('submit', function(e) {
@@ -366,27 +422,22 @@
             showReservationScreen(profileData);
         });
 
-        // ⭐ 참고사항 단 1개만 선택(라디오 방식) + 재클릭 시 취소 로직 ⭐
+        // 참고사항 단일 선택 로직
         let selectedNote = null;
-
         function selectSingleNote(btn, text) {
             const wrapper = document.getElementById('etcInputWrapper');
             const input = document.getElementById('etcNoteInput');
             const isAlreadyActive = btn.classList.contains('active-chip');
 
-            // 1) 모든 참고사항 버튼 비활성화
             document.querySelectorAll('.note-chip').forEach(c => c.classList.remove('active-chip'));
             wrapper.style.display = 'none';
 
             if (isAlreadyActive) {
-                // 이미 켜져 있던 버튼을 다시 누르면 -> 선택 해제(취소)
                 selectedNote = null;
                 input.value = '';
             } else {
-                // 새로 누른 버튼만 활성화
                 btn.classList.add('active-chip');
                 selectedNote = text;
-
                 if (text === '기타') {
                     wrapper.style.display = 'block';
                     input.focus();
@@ -396,10 +447,10 @@
             }
         }
 
-        // ================= 예약 비즈니스 로직 =================
+        // ================= 고객 예약 로직 =================
         const dateInput = document.getElementById('dateInput');
         const todayStr = new Date().toISOString().split('T')[0];
-        let unsubscribe = null;
+        let unsubscribeCustomer = null;
 
         function initReservationLogic() {
             dateInput.min = todayStr;
@@ -411,9 +462,9 @@
             const indicator = document.getElementById('realtimeIndicator');
             indicator.innerText = "조회중...";
 
-            if (unsubscribe) unsubscribe();
+            if (unsubscribeCustomer) unsubscribeCustomer();
 
-            unsubscribe = db.collection('reservations')
+            unsubscribeCustomer = db.collection('reservations')
                 .where('date', '==', date)
                 .where('status', '==', 'confirmed')
                 .onSnapshot((snapshot) => {
@@ -441,8 +492,6 @@
                             badge.innerText = "예약가능 (1명)";
                         }
                     });
-                }, (error) => {
-                    console.error("조회 오류:", error);
                 });
         }
 
@@ -452,11 +501,9 @@
             listenSlots(e.target.value);
         });
 
-        // 프로그램 버튼 클릭 토글 (1인 1타임)
         document.querySelectorAll('.program-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 if (this.disabled) return;
-
                 const isAlreadySelected = this.classList.contains('selected-program');
                 document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
 
@@ -469,7 +516,6 @@
             });
         });
 
-        // 4. 최종 예약 전송
         document.getElementById('reservationForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const programName = document.getElementById('selectedProgram').value;
@@ -483,8 +529,6 @@
             submitBtn.innerText = "예약 처리 중...";
 
             const userProfile = getSavedProfile() || {};
-
-            // 최종 참고사항 문구 생성 (단일 선택)
             let finalNote = selectedNote || '';
             if (selectedNote === '기타') {
                 const etcText = document.getElementById('etcNoteInput').value.trim();
@@ -520,7 +564,6 @@
                 await db.collection('reservations').add(payload);
                 alert(`🎉 [예약 완료]\n\n날짜: ${payload.date}\n프로그램: ${payload.programName}\n참고사항: ${finalNote || '없음'}\n예약자: ${payload.userName} (${payload.userAge}세)\n\n정상적으로 예약되었습니다!`);
                 
-                // 폼 초기화
                 document.getElementById('selectedProgram').value = '';
                 document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
                 selectedNote = null;
@@ -536,6 +579,200 @@
                 submitBtn.innerText = "예약 완료하기";
             }
         });
+
+        // ================= ⭐ 관리자 모드 통합 로직 ⭐ =================
+        let adminReservations = [];
+        let unsubscribeAdmin = null;
+        let isAdminShowingAll = false;
+        const adminFilterDate = document.getElementById('adminFilterDate');
+
+        // 관리자 모드 진입
+        function enterAdminMode() {
+            const inputPin = prompt("관리자 접속 비밀번호(PIN)를 입력하세요:");
+            if (inputPin === ADMIN_PIN) {
+                hideAllScreens();
+                
+                // 관리자 화면은 넓게 확장
+                const container = document.getElementById('mainContainer');
+                container.classList.remove('max-w-md');
+                container.classList.add('max-w-5xl');
+
+                document.getElementById('screenAdmin').style.display = 'block';
+                adminFilterDate.value = todayStr;
+                isAdminShowingAll = false;
+                loadAdminReservations();
+            } else if (inputPin !== null) {
+                alert("비밀번호가 올바르지 않습니다.");
+            }
+        }
+
+        // 관리자 모드 종료 후 예약화면으로
+        function exitAdminMode() {
+            if (unsubscribeAdmin) unsubscribeAdmin();
+            const saved = getSavedProfile();
+            if (saved) {
+                showReservationScreen(saved);
+            } else {
+                startApp();
+            }
+        }
+
+        function setAdminToday() {
+            isAdminShowingAll = false;
+            adminFilterDate.value = todayStr;
+            loadAdminReservations();
+        }
+
+        function showAllAdminDates() {
+            isAdminShowingAll = true;
+            loadAdminReservations();
+        }
+
+        adminFilterDate.addEventListener('change', () => {
+            isAdminShowingAll = false;
+            loadAdminReservations();
+        });
+
+        // 관리자 실시간 데이터 로드
+        function loadAdminReservations() {
+            if (unsubscribeAdmin) unsubscribeAdmin();
+
+            let query = db.collection('reservations').where('status', '==', 'confirmed');
+            if (!isAdminShowingAll) {
+                query = query.where('date', '==', adminFilterDate.value);
+            }
+
+            unsubscribeAdmin = query.onSnapshot((snapshot) => {
+                adminReservations = [];
+                snapshot.forEach(doc => adminReservations.push({ id: doc.id, ...doc.data() }));
+
+                // 날짜, 프로그램 정렬
+                adminReservations.sort((a, b) => a.date.localeCompare(b.date) || a.programName.localeCompare(b.programName));
+                renderAdminTable();
+            });
+        }
+
+        // 관리자 테이블 렌더링
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+
+            let attendedCount = 0;
+
+            if (adminReservations.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-10 text-slate-400 font-medium">예약 내역이 없습니다.</td></tr>`;
+                document.getElementById('adminTotalCount').innerText = '0';
+                document.getElementById('adminAttendedCount').innerText = '0';
+                return;
+            }
+
+            adminReservations.forEach(res => {
+                if (res.attended) attendedCount++;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-800">${res.date}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${res.programName.includes('스킨스쿠버') ? 'bg-cyan-100 text-cyan-800' : 'bg-blue-100 text-blue-800'}">
+                            ${res.programName}
+                        </span>
+                    </td>
+                    <td class="p-3 font-bold text-slate-800">${res.userName} (${res.userAge || '-'}세)</td>
+                    <td class="p-3 text-slate-600">${res.userPhone}</td>
+                    <td class="p-3 text-slate-500 text-[11px]">${res.voucherType}</td>
+                    <td class="p-3 text-rose-600 font-bold max-w-[130px] truncate" title="${res.userNote || ''}">${res.userNote || '-'}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="toggleAdminAttendance('${res.id}', ${res.attended || false})"
+                            class="text-[11px] font-bold px-2.5 py-1 rounded-md transition ${res.attended ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                            ${res.attended ? '✓ 완료' : '미출석'}
+                        </button>
+                    </td>
+                    <td class="p-3 text-center">
+                        <button onclick="cancelAdminReservation('${res.id}', '${res.userName}', '${res.date}', '${res.programName}')"
+                            class="text-[11px] font-bold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded border border-rose-200">
+                            취소
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('adminTotalCount').innerText = adminReservations.length;
+            document.getElementById('adminAttendedCount').innerText = attendedCount;
+        }
+
+        // 출석 토글
+        async function toggleAdminAttendance(id, current) {
+            try {
+                await db.collection('reservations').doc(id).update({ attended: !current });
+            } catch (e) {
+                alert("출석 처리 중 오류가 발생했습니다.");
+            }
+        }
+
+        // 관리자 취소 (즉시 정원 복구)
+        async function cancelAdminReservation(id, name, date, program) {
+            if (confirm(`[예약 취소 확인]\n\n고객명: ${name}\n날짜: ${date}\n프로그램: ${program}\n\n이 예약을 취소하시겠습니까? 취소 즉시 해당 타임은 다시 '예약 가능'으로 열립니다.`)) {
+                try {
+                    await db.collection('reservations').doc(id).update({
+                        status: 'cancelled',
+                        cancelledAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } catch (e) {
+                    alert("취소 실패");
+                }
+            }
+        }
+
+        // ⭐ 기존 바우처 장부와 100% 동일한 양식의 엑셀 다운로드 ⭐
+        function downloadExcel() {
+            if (adminReservations.length === 0) {
+                alert("다운로드할 데이터가 없습니다.");
+                return;
+            }
+
+            const excelData = adminReservations.map((item, idx) => {
+                const dateParts = item.date.split('-');
+                const year = dateParts[0];
+                const month = parseInt(dateParts[1], 10) + '월';
+
+                let createdDate = item.date;
+                if (item.createdAt && item.createdAt.toDate) {
+                    const d = item.createdAt.toDate();
+                    createdDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                }
+
+                const seq = String(idx + 1).padStart(6, '0');
+                const voucherPrefix = item.voucherType.includes('장애인') ? 'BV-D' : 'BV-G';
+                const couponNo = `${voucherPrefix}-${year}-${String(dateParts[1]).padStart(2, '0')}-${seq}`;
+
+                const status = item.attended ? "사용완료" : "사용전";
+                const usedDate = item.attended ? item.date : "";
+                const note = item.userNote ? `[${item.programName}] ${item.userNote}` : item.programName;
+
+                return {
+                    "쿠폰번호": couponNo,
+                    "학생 이름": item.userName,
+                    "대상연도": year,
+                    "수강월": month,
+                    "발급일": createdDate,
+                    "상태": status,
+                    "사용일": usedDate,
+                    "비고": note
+                };
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "일반 바우처 쿠폰 관리");
+
+            const fileName = isAdminShowingAll 
+                ? `바우처_쿠폰관리_전체_${todayStr}.xlsx` 
+                : `바우처_쿠폰관리_${adminFilterDate.value}.xlsx`;
+
+            XLSX.writeFile(workbook, fileName);
+        }
     </script>
 </body>
 </html>
