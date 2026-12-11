@@ -73,7 +73,7 @@
             </button>
         </div>
 
-        <!-- ================= [화면 2] 회원가입 / 기본정보 등록 ================= -->
+        <!-- ================= [화면 2] 회원가입 / 기본정보 등록 (탈퇴 기능 포함) ================= -->
         <div id="screenRegister" style="display: none;" class="p-6 sm:p-8 space-y-4">
             <div class="text-center border-b pb-3">
                 <span id="profileBadge" class="text-xs font-bold text-sky-600 uppercase tracking-widest">회원 등록</span>
@@ -133,6 +133,13 @@
                     class="w-full bg-gradient-to-r from-teal-500 to-sky-600 hover:from-teal-600 hover:to-sky-700 text-white font-bold text-base py-3.5 rounded-2xl shadow-lg shadow-teal-300/40 transition transform active:scale-95">
                     정보 저장하고 예약창 열기
                 </button>
+
+                <!-- ⭐ 회원 탈퇴 버튼 (정보 수정 모드일 때만 보임) ⭐ -->
+                <div id="deleteAccountArea" style="display: none;" class="pt-2 text-center border-t border-slate-100">
+                    <button type="button" onclick="deleteAccount()" class="text-xs text-rose-500 hover:text-rose-700 font-bold underline transition py-1">
+                        회원 탈퇴 및 정보 삭제하기
+                    </button>
+                </div>
             </form>
         </div>
 
@@ -259,10 +266,9 @@
             </form>
         </div>
 
-        <!-- ================= [화면 4] 관리자 모드 (예약관리 + 원생회원관리 탭) ================= -->
+        <!-- ================= [화면 4] 관리자 모드 (예약관리 + 회원명부 탭) ================= -->
         <div id="screenAdmin" style="display: none;" class="p-4 sm:p-6 space-y-4">
             
-            <!-- 관리자 헤더 -->
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3">
                 <div class="flex items-center gap-2">
                     <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-md">ADMIN</span>
@@ -275,7 +281,7 @@
                 </div>
             </div>
 
-            <!-- 관리자 탭 메뉴 (1: 예약관리 / 2: 원생회원목록) -->
+            <!-- 관리자 탭 -->
             <div class="flex border-b border-slate-200 gap-2">
                 <button type="button" id="tabBtnReservations" onclick="switchAdminTab('reservations')" 
                     class="pb-2 px-3 text-sm font-extrabold border-b-2 border-sky-600 text-sky-600 transition">
@@ -287,7 +293,7 @@
                 </button>
             </div>
 
-            <!-- [탭 1] 예약 관리 패널 -->
+            <!-- [탭 1] 예약 관리 -->
             <div id="adminTabReservationsPanel" class="space-y-4">
                 <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3">
                     <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
@@ -326,7 +332,7 @@
                 </div>
             </div>
 
-            <!-- [탭 2] 원생/보호자 회원 목록 패널 -->
+            <!-- [탭 2] 회원 목록 -->
             <div id="adminTabMembersPanel" style="display: none;" class="space-y-4">
                 <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3">
                     <div class="flex items-center gap-2 w-full md:w-auto">
@@ -417,6 +423,7 @@
             document.getElementById('profileTitle').innerText = "참가자 및 보호자 정보";
             document.getElementById('profileSub').innerText = "안전 관리와 원활한 바우처 이용을 위해 등록합니다.";
             document.getElementById('profileSubmitBtn').innerText = "정보 저장하고 예약창 열기";
+            document.getElementById('deleteAccountArea').style.display = 'none'; // 등록 시에는 탈퇴버튼 숨김
 
             const regName = document.getElementById('regName');
             regName.readOnly = false;
@@ -436,6 +443,7 @@
             document.getElementById('profileTitle').innerText = "회원 정보 수정";
             document.getElementById('profileSub').innerText = "아이 이름을 제외한 연락처, 보호자 성명, 바우처 구분을 수정할 수 있습니다.";
             document.getElementById('profileSubmitBtn').innerText = "수정 완료하기";
+            document.getElementById('deleteAccountArea').style.display = 'block'; // 수정 시에는 탈퇴버튼 노출!
 
             const regName = document.getElementById('regName');
             regName.value = saved.name;
@@ -473,7 +481,7 @@
             container.classList.add('max-w-md');
         }
 
-        // 회원정보 저장 (localStorage + Firestore 'members' 컬렉션 동시 저장!)
+        // 회원정보 저장 (수정)
         document.getElementById('profileForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const profileData = {
@@ -486,7 +494,6 @@
 
             localStorage.setItem('aqua_user_profile', JSON.stringify(profileData));
 
-            // 관리자 회원목록을 위해 Firebase members 컬렉션에 자동 등록/업데이트
             try {
                 await db.collection('members').doc(profileData.phone).set({
                     studentName: profileData.name,
@@ -502,6 +509,39 @@
 
             showReservationScreen(profileData);
         });
+
+        // ⭐ 회원 탈퇴 기능 (로컬 + Firestore DB 영구 삭제) ⭐
+        async function deleteAccount() {
+            const saved = getSavedProfile();
+            if (!saved) return;
+
+            const confirmMsg = `[회원 탈퇴 확인]\n\n정말로 회원 탈퇴를 진행하시겠습니까?\n\n탈퇴 시 등록하신 정보가 센터 관리 명부에서 즉시 영구 삭제되며, 다음 예약 시 새로 등록하셔야 합니다.`;
+            
+            if (confirm(confirmMsg)) {
+                try {
+                    // 1. Firebase 'members' 컬렉션에서 해당 보호자 연락처 문서 삭제
+                    if (saved.phone) {
+                        await db.collection('members').doc(saved.phone).delete();
+                    }
+
+                    // 2. 스마트폰 로컬 저장소 정보 삭제
+                    localStorage.removeItem('aqua_user_profile');
+
+                    // 3. 폼 비우기
+                    document.getElementById('profileForm').reset();
+
+                    alert("회원 탈퇴 및 정보 삭제가 정상적으로 완료되었습니다.\n이용해 주셔서 감사합니다.");
+
+                    // 4. 첫 인트로 화면으로 복귀
+                    hideAllScreens();
+                    document.getElementById('screenIntro').style.display = 'flex';
+
+                } catch (error) {
+                    console.error("회원 탈퇴 중 오류:", error);
+                    alert("탈퇴 처리 중 오류가 발생했습니다. 네트워크 상태를 확인해주세요.");
+                }
+            }
+        }
 
         // 참고사항 단일 선택
         let selectedNote = null;
@@ -662,7 +702,7 @@
             }
         });
 
-        // ================= ⭐ 관리자 모드 로직 ⭐ =================
+        // ================= 관리자 모드 로직 =================
         let adminReservations = [];
         let allMembers = [];
         let unsubscribeAdmin = null;
@@ -701,7 +741,6 @@
             }
         }
 
-        // 관리자 탭 전환
         function switchAdminTab(tab) {
             const tabBtnRes = document.getElementById('tabBtnReservations');
             const tabBtnMem = document.getElementById('tabBtnMembers');
@@ -721,7 +760,7 @@
             }
         }
 
-        // [탭 1] 예약 데이터 로드
+        // [탭 1] 예약 관리 로드
         function setAdminToday() {
             isAdminShowingAll = false;
             adminFilterDate.value = todayStr;
@@ -827,7 +866,7 @@
             }
         }
 
-        // [탭 2] 회원 데이터 로드 (실시간)
+        // [탭 2] 회원 데이터 로드
         function loadAdminMembers() {
             if (unsubscribeMembers) unsubscribeMembers();
 
@@ -874,7 +913,6 @@
             });
         }
 
-        // 회원 검색 필터링
         function filterMembers() {
             const term = document.getElementById('memberSearchInput').value.toLowerCase().trim();
             const filtered = allMembers.filter(m => 
@@ -885,7 +923,7 @@
             renderAdminMembersTable(filtered);
         }
 
-        // 바우처 엑셀 출력 (기존 양식)
+        // 바우처 엑셀
         function downloadExcel() {
             if (adminReservations.length === 0) {
                 alert("출력할 예약 데이터가 없습니다.");
@@ -934,7 +972,7 @@
             XLSX.writeFile(workbook, fileName);
         }
 
-        // 회원 명부 엑셀 출력
+        // 회원 명부 엑셀
         function downloadMemberExcel() {
             if (allMembers.length === 0) {
                 alert("출력할 회원 데이터가 없습니다.");
