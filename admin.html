@@ -324,6 +324,14 @@ function downloadExcel() {
 
         // 초기 실행
         loadReservations();
+       
+        // 관리자 페이지 간단 비밀번호 보호 (원하시는 4자리 번호로 변경하세요)
+const ADMIN_PIN = "1234"; 
+const userPin = prompt("관리자 접속 비밀번호(PIN)를 입력하세요:");
+if (userPin !== ADMIN_PIN) {
+    alert("비밀번호가 일치하지 않습니다.");
+    location.href = "index.html"; // 틀리면 고객 화면으로 이동
+}
     </script>
 </body>
 </html>
