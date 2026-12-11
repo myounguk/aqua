@@ -43,7 +43,6 @@
             <!-- 로고 영역 -->
             <div class="floating w-32 h-32 bg-gradient-to-tr from-sky-400 to-blue-600 rounded-3xl p-3 shadow-xl flex items-center justify-center overflow-hidden">
                 <img src="logo.png" alt="센터 로고" onerror="this.style.display='none'; document.getElementById('defaultLogoIcon').style.display='block';" class="w-full h-full object-contain filter drop-shadow">
-                <!-- 로고 이미지가 없을 때 대체되는 수중 아이콘 -->
                 <div id="defaultLogoIcon" style="display: none;" class="text-white text-5xl">🏊‍♂️</div>
             </div>
 
@@ -146,10 +145,10 @@
                         class="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:border-sky-500 focus:bg-white">
                 </div>
 
-                <!-- 2. 프로그램 선택 (1:1 실시간 정원) -->
+                <!-- 2. 프로그램 선택 (1:1 실시간 정원 & 재클릭 취소 지원) -->
                 <div>
                     <div class="flex justify-between items-center mb-1.5">
-                        <label class="block text-xs font-bold text-slate-700">🏊‍♂️ 2. 프로그램 및 시간 (1:1 강습)</label>
+                        <label class="block text-xs font-bold text-slate-700">🏊‍♂️ 2. 프로그램 및 시간 (터치로 선택/취소)</label>
                         <span id="realtimeIndicator" class="text-xs text-sky-600 font-bold animate-pulse">● 실시간 조회중</span>
                     </div>
 
@@ -234,7 +233,7 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // 2. 화면 전환 완벽 제어 함수 (인라인 style 직접 제어로 100% 동작 보장)
+        // 2. 화면 전환 함수
         function goToStep(step) {
             document.getElementById('screenIntro').style.display = 'none';
             document.getElementById('screenRegister').style.display = 'none';
@@ -248,7 +247,6 @@
             }
 
             if (step === 2) {
-                // 이미 저장된 정보가 있다면 바로 예약화면으로 가고, 없으면 등록화면 열기
                 if (savedProfile) {
                     goToStep(3);
                 } else {
@@ -334,12 +332,24 @@
             listenSlots(e.target.value);
         });
 
+        // ⭐ 프로그램 버튼 클릭 시 토글(선택/취소) 로직 적용 ⭐
         document.querySelectorAll('.program-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 if (this.disabled) return;
+
+                const isAlreadySelected = this.classList.contains('selected-program');
+
+                // 1) 일단 모든 버튼의 선택 스타일 제거
                 document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
-                this.classList.add('selected-program');
-                document.getElementById('selectedProgram').value = this.getAttribute('data-program');
+
+                if (isAlreadySelected) {
+                    // 이미 선택되어 있던 버튼을 다시 누르면 -> 선택 취소!
+                    document.getElementById('selectedProgram').value = '';
+                } else {
+                    // 새로 누른 버튼 -> 선택 활성화!
+                    this.classList.add('selected-program');
+                    document.getElementById('selectedProgram').value = this.getAttribute('data-program');
+                }
             });
         });
 
@@ -371,7 +381,6 @@
             };
 
             try {
-                // 중복 체크
                 const check = await db.collection('reservations')
                     .where('date', '==', payload.date)
                     .where('programName', '==', payload.programName)
