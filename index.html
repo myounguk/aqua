@@ -40,10 +40,10 @@
 
         <!-- ================= [STEP 1] 첫 인트로 화면 ================= -->
         <div id="screenIntro" style="display: flex;" class="p-8 flex-col items-center justify-center text-center my-auto space-y-6">
-            <!-- 로고 영역 -->
-            <div class="floating w-32 h-32 bg-gradient-to-tr from-sky-400 to-blue-600 rounded-3xl p-3 shadow-xl flex items-center justify-center overflow-hidden">
-                <img src="logo.png" alt="센터 로고" onerror="this.style.display='none'; document.getElementById('defaultLogoIcon').style.display='block';" class="w-full h-full object-contain filter drop-shadow">
-                <div id="defaultLogoIcon" style="display: none;" class="text-white text-5xl">🏊‍♂️</div>
+            <!-- ⭐ 흰색 배경으로 선명해진 로고 영역 ⭐ -->
+            <div class="floating w-36 h-36 bg-white rounded-3xl p-4 shadow-xl border border-slate-100 flex items-center justify-center overflow-hidden">
+                <img src="logo.png" alt="센터 로고" onerror="this.style.display='none'; document.getElementById('defaultLogoIcon').style.display='block';" class="w-full h-full object-contain">
+                <div id="defaultLogoIcon" style="display: none;" class="text-sky-500 text-5xl">🏊‍♂️</div>
             </div>
 
             <div class="space-y-2">
@@ -59,34 +59,42 @@
             </div>
 
             <!-- 터치 버튼 -->
-            <button type="button" onclick="goToStep(2)" 
+            <button type="button" onclick="startApp()" 
                 class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-lg py-4 px-6 rounded-2xl shadow-lg shadow-sky-300/50 transition-all transform active:scale-95 flex items-center justify-center gap-2">
                 <span>예약 시작하기</span>
                 <span class="text-xl">👉</span>
             </button>
         </div>
 
-        <!-- ================= [STEP 2] 회원가입 / 기본정보 등록 화면 ================= -->
+        <!-- ================= [STEP 2] 회원가입 / 정보수정 화면 ================= -->
         <div id="screenRegister" style="display: none;" class="p-6 sm:p-8 space-y-5">
             <div class="text-center border-b pb-4">
-                <span class="text-xs font-bold text-sky-600 uppercase tracking-widest">회원 등록</span>
-                <h2 class="text-2xl font-black text-slate-800 mt-1">참가자 기본정보</h2>
-                <p class="text-xs text-slate-500 mt-1">원활한 바우처 이용을 위해 최초 1회만 등록합니다.</p>
+                <span id="profileBadge" class="text-xs font-bold text-sky-600 uppercase tracking-widest">회원 등록</span>
+                <h2 id="profileTitle" class="text-2xl font-black text-slate-800 mt-1">참가자 기본정보</h2>
+                <p id="profileSub" class="text-xs text-slate-500 mt-1">원활한 바우처 이용을 위해 최초 1회만 등록합니다.</p>
             </div>
 
             <form id="profileForm" class="space-y-4">
+                <!-- 이름 입력 (수정 모드일 땐 잠김) -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">참가자(학생) 성명</label>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-slate-700">참가자(학생) 성명</label>
+                        <span id="nameLockBadge" style="display: none;" class="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                            🔒 이름 수정 불가
+                        </span>
+                    </div>
                     <input type="text" id="regName" placeholder="예: 홍길동" required
-                        class="w-full p-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-sky-500 focus:bg-white">
+                        class="w-full p-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition">
                 </div>
 
+                <!-- 연락처 입력 (항상 수정 가능) -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">연락처 (본인 또는 보호자)</label>
                     <input type="tel" id="regPhone" placeholder="010-0000-0000" required
                         class="w-full p-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-sky-500 focus:bg-white">
                 </div>
 
+                <!-- 나이 및 바우처 (항상 수정 가능) -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">대상자 나이 (만 나이)</label>
@@ -107,7 +115,7 @@
                     🔒 등록하신 정보는 스마트폰에 안전하게 저장되며 다음 방문 시 자동으로 불러옵니다.
                 </div>
 
-                <button type="submit" 
+                <button type="submit" id="profileSubmitBtn"
                     class="w-full bg-gradient-to-r from-teal-500 to-sky-600 hover:from-teal-600 hover:to-sky-700 text-white font-bold text-lg py-4 rounded-2xl shadow-lg shadow-teal-300/40 transition transform active:scale-95">
                     정보 저장하고 예약창 열기
                 </button>
@@ -117,7 +125,7 @@
         <!-- ================= [STEP 3] 실시간 수중운동 예약 화면 ================= -->
         <div id="screenReservation" style="display: none;" class="p-6 sm:p-8 flex-col justify-between space-y-4">
             
-            <!-- 상단 바: 로그인 정보 표시 -->
+            <!-- 상단 바: 사용자 정보 & [정보수정] 버튼 -->
             <div class="flex justify-between items-center bg-gradient-to-r from-sky-50 to-blue-50 p-3.5 rounded-2xl border border-sky-200">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">
@@ -131,7 +139,8 @@
                         <span id="displayVoucher" class="text-xs text-slate-500 font-medium">장애인스포츠강좌이용권</span>
                     </div>
                 </div>
-                <button type="button" onclick="goToStep(2)" class="text-xs text-sky-700 bg-white border border-sky-300 px-2.5 py-1.5 rounded-lg hover:bg-sky-50 font-bold shadow-sm">
+                <!-- 정보수정 클릭 시 이름 빼고 수정 가능한 화면으로 이동 -->
+                <button type="button" onclick="openEditProfile()" class="text-xs text-sky-700 bg-white border border-sky-300 px-2.5 py-1.5 rounded-lg hover:bg-sky-50 font-bold shadow-sm">
                     정보수정
                 </button>
             </div>
@@ -233,37 +242,84 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // 2. 화면 전환 함수
-        function goToStep(step) {
+        // 2. 인트로에서 시작 버튼 클릭
+        function startApp() {
             document.getElementById('screenIntro').style.display = 'none';
-            document.getElementById('screenRegister').style.display = 'none';
-            document.getElementById('screenReservation').style.display = 'none';
-
-            let savedProfile = null;
-            try {
-                savedProfile = JSON.parse(localStorage.getItem('aqua_user_profile') || 'null');
-            } catch (e) {
-                savedProfile = null;
-            }
-
-            if (step === 2) {
-                if (savedProfile) {
-                    goToStep(3);
-                } else {
-                    document.getElementById('screenRegister').style.display = 'block';
-                }
-            } else if (step === 3) {
-                if (savedProfile) {
-                    document.getElementById('displayUserName').innerText = savedProfile.name;
-                    document.getElementById('displayUserAge').innerText = savedProfile.age + '세';
-                    document.getElementById('displayVoucher').innerText = savedProfile.voucher;
-                }
-                document.getElementById('screenReservation').style.display = 'block';
-                initReservationLogic();
+            const saved = getSavedProfile();
+            if (saved) {
+                showReservationScreen(saved);
+            } else {
+                openRegisterProfile(); // 최초 회원가입 화면
             }
         }
 
-        // 3. 회원가입 폼 제출
+        function getSavedProfile() {
+            try {
+                return JSON.parse(localStorage.getItem('aqua_user_profile') || 'null');
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 최초 가입 폼 열기 (이름 수정 가능)
+        function openRegisterProfile() {
+            document.getElementById('screenIntro').style.display = 'none';
+            document.getElementById('screenReservation').style.display = 'none';
+            document.getElementById('screenRegister').style.display = 'block';
+
+            document.getElementById('profileBadge').innerText = "회원 등록";
+            document.getElementById('profileTitle').innerText = "참가자 기본정보";
+            document.getElementById('profileSub').innerText = "원활한 바우처 이용을 위해 최초 1회만 등록합니다.";
+            document.getElementById('profileSubmitBtn').innerText = "정보 저장하고 예약창 열기";
+
+            // 이름 잠금 해제
+            const regName = document.getElementById('regName');
+            regName.readOnly = false;
+            regName.classList.remove('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+            regName.classList.add('bg-slate-50');
+            document.getElementById('nameLockBadge').style.display = 'none';
+        }
+
+        // ⭐ 정보 수정 폼 열기 (이름 잠금 Lock 처리!) ⭐
+        function openEditProfile() {
+            const saved = getSavedProfile();
+            if (!saved) return;
+
+            document.getElementById('screenReservation').style.display = 'none';
+            document.getElementById('screenRegister').style.display = 'block';
+
+            document.getElementById('profileBadge').innerText = "정보 수정";
+            document.getElementById('profileTitle').innerText = "회원 정보 수정";
+            document.getElementById('profileSub').innerText = "이름을 제외한 연락처, 나이, 바우처 구분을 수정할 수 있습니다.";
+            document.getElementById('profileSubmitBtn').innerText = "수정 완료하기";
+
+            // 데이터 채우기
+            const regName = document.getElementById('regName');
+            regName.value = saved.name;
+            document.getElementById('regPhone').value = saved.phone;
+            document.getElementById('regAge').value = saved.age;
+            document.getElementById('regVoucher').value = saved.voucher;
+
+            // ⭐ 이름만 잠금(Read-Only) & 회색 스타일 적용 ⭐
+            regName.readOnly = true;
+            regName.classList.remove('bg-slate-50');
+            regName.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+            document.getElementById('nameLockBadge').style.display = 'inline';
+        }
+
+        // 예약 화면 표시
+        function showReservationScreen(profile) {
+            document.getElementById('screenRegister').style.display = 'none';
+            document.getElementById('screenReservation').style.display = 'block';
+
+            document.getElementById('displayUserName').innerText = profile.name;
+            document.getElementById('displayUserAge').innerText = profile.age + '세';
+            document.getElementById('displayVoucher').innerText = profile.voucher;
+
+            initReservationLogic();
+        }
+
+        // 회원 정보 저장 및 수정 완료 이벤트
         document.getElementById('profileForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const profileData = {
@@ -273,7 +329,7 @@
                 voucher: document.getElementById('regVoucher').value
             };
             localStorage.setItem('aqua_user_profile', JSON.stringify(profileData));
-            goToStep(3);
+            showReservationScreen(profileData);
         });
 
         // ================= 예약 비즈니스 로직 =================
@@ -332,21 +388,17 @@
             listenSlots(e.target.value);
         });
 
-        // ⭐ 프로그램 버튼 클릭 시 토글(선택/취소) 로직 적용 ⭐
+        // 프로그램 버튼 클릭 토글 로직
         document.querySelectorAll('.program-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 if (this.disabled) return;
 
                 const isAlreadySelected = this.classList.contains('selected-program');
-
-                // 1) 일단 모든 버튼의 선택 스타일 제거
                 document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
 
                 if (isAlreadySelected) {
-                    // 이미 선택되어 있던 버튼을 다시 누르면 -> 선택 취소!
                     document.getElementById('selectedProgram').value = '';
                 } else {
-                    // 새로 누른 버튼 -> 선택 활성화!
                     this.classList.add('selected-program');
                     document.getElementById('selectedProgram').value = this.getAttribute('data-program');
                 }
@@ -366,7 +418,7 @@
             submitBtn.disabled = true;
             submitBtn.innerText = "예약 처리 중...";
 
-            const userProfile = JSON.parse(localStorage.getItem('aqua_user_profile') || '{}');
+            const userProfile = getSavedProfile() || {};
 
             const payload = {
                 date: dateInput.value,
