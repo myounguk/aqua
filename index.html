@@ -37,6 +37,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .note-chip.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: 700; }
+    .weekday-btn.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: bold; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
@@ -273,7 +274,7 @@
       <!-- ⛔ 휴무일 / 예약 마감일 차단 안내 카드 (휴무일 선택 시 노출) -->
       <div id="blockedDateAlertBox" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 text-center space-y-2">
         <div class="text-3xl">🚫</div>
-        <h3 class="font-bold text-rose-800 text-base" id="blockedDateAlertTitle">예약 불가 안내</h3>
+        <h3 class="font-bold text-rose-800 text-base">강습 예약 불가 안내</h3>
         <p class="text-xs text-rose-700 leading-relaxed" id="blockedDateAlertReason">
           해당 날짜는 센터 휴무 또는 강습 미운영일입니다.<br/>다른 날짜를 선택해주시기 바랍니다.
         </p>
@@ -438,44 +439,96 @@
         </div>
       </div>
 
-      <!-- 탭 3: 휴무일 / 예약 마감일 설정 (NEW) -->
+      <!-- 탭 3: 휴무일 / 예약 마감일 설정 (단일 + 다중/기간 일괄 선택 지원) -->
       <div id="adminTabBlockedDates" class="hidden space-y-3">
-        <!-- 휴무일 등록 카드 -->
-        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3 text-xs">
-          <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-            <span>⛔</span> 강습 휴무일 / 예약 불가일 지정
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3.5 text-xs">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+              <span>⛔</span> 강습 휴무일 / 예약 불가일 지정
+            </div>
+            <!-- 모드 전환 탭 -->
+            <div class="flex bg-slate-100 p-0.5 rounded-xl gap-1 text-[11px]">
+              <button type="button" id="btnModeSingle" onclick="switchBlockMode('single')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold transition">
+                하루 선택
+              </button>
+              <button type="button" id="btnModeRange" onclick="switchBlockMode('range')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition">
+                기간/여러 날 일괄
+              </button>
+            </div>
           </div>
-          <p class="text-slate-500 text-[11px] leading-relaxed">
-            수업이 진행되지 않는 평일, 정기 점검일, 공휴일 등을 등록하면 회원이 해당 날짜에 예약을 신청할 수 없도록 자동 차단됩니다.
-          </p>
 
-          <form onsubmit="handleAddBlockedDate(event)" class="space-y-2.5 pt-1">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <form onsubmit="handleAddBlockedDate(event)" class="space-y-3 pt-1">
+            
+            <!-- 모드 1: 단일 하루 선택 -->
+            <div id="blockModeSingleBox" class="space-y-2">
               <div>
-                <label class="block font-semibold text-slate-600 mb-1">차단할 날짜 *</label>
-                <input type="date" id="blockDateInput" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">휴무 / 차단 사유 *</label>
-                <input type="text" id="blockReasonInput" required placeholder="예: 센터 정기휴무, 수영장 점검, 강사 출장" value="센터 정기휴무" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <label class="block font-semibold text-slate-600 mb-1">차단할 특정 날짜 *</label>
+                <input type="date" id="blockDateSingle" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
             </div>
-            <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
-              <span>🚫 선택한 날짜 예약 차단하기</span>
+
+            <!-- 모드 2: 기간 및 요일 일괄 선택 -->
+            <div id="blockModeRangeBox" class="hidden space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">시작일 *</label>
+                  <input type="date" id="blockDateStart" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">종료일 *</label>
+                  <input type="date" id="blockDateEnd" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <!-- 요일 선택 칩 -->
+              <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-slate-700">적용할 요일 선택</span>
+                  <div class="space-x-1">
+                    <button type="button" onclick="setWeekdayPreset('weekdays')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-blue-600">평일(월~금)</button>
+                    <button type="button" onclick="setWeekdayPreset('weekend')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-blue-600">주말(토/일)</button>
+                    <button type="button" onclick="setWeekdayPreset('all')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-blue-600">매일</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                  <button type="button" onclick="toggleWeekdayChip(1)" id="wdBtn_1" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">월</button>
+                  <button type="button" onclick="toggleWeekdayChip(2)" id="wdBtn_2" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">화</button>
+                  <button type="button" onclick="toggleWeekdayChip(3)" id="wdBtn_3" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">수</button>
+                  <button type="button" onclick="toggleWeekdayChip(4)" id="wdBtn_4" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">목</button>
+                  <button type="button" onclick="toggleWeekdayChip(5)" id="wdBtn_5" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">금</button>
+                  <button type="button" onclick="toggleWeekdayChip(6)" id="wdBtn_6" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold text-blue-600">토</button>
+                  <button type="button" onclick="toggleWeekdayChip(0)" id="wdBtn_0" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold text-red-600">일</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 휴무 사유 입력 -->
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">휴무 / 차단 사유 *</label>
+              <input type="text" id="blockReasonInput" required placeholder="예: 센터 정기휴무, 수영장 점검, 강사 출장" value="센터 정기휴무" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+              <span>🚫 선택한 일정 예약 일괄 차단하기</span>
             </button>
           </form>
         </div>
 
-        <!-- 등록된 휴무일 목록 -->
+        <!-- 등록된 휴무일 목록 및 전체 초기화 -->
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">현재 등록된 휴무일 목록</span>
-            <span id="blockedCountBadge" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">0건</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">현재 등록된 휴무일 목록</span>
+              <span id="blockedCountBadge" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">0건</span>
+            </div>
+            <button onclick="resetAllBlockedDates()" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-[11px] font-bold border border-red-200 transition">
+              휴무일 전체 초기화
+            </button>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto max-h-80 overflow-y-auto">
             <table class="w-full text-left border-collapse min-w-[400px]">
               <thead>
-                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100">
+                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100 sticky top-0">
                   <th class="p-3 text-center whitespace-nowrap">차단 날짜</th>
                   <th class="p-3 text-left whitespace-nowrap">휴무 / 차단 사유</th>
                   <th class="p-3 text-center whitespace-nowrap">차단 해제</th>
@@ -504,7 +557,6 @@
         <button onclick="closeKakaoGuideModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
       </div>
 
-      <!-- 안내문 텍스트 박스 -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 max-h-64 overflow-y-auto whitespace-pre-line leading-relaxed font-sans" id="kakaoGuideText">
 [스포츠바우처 수중운동 실시간 예약 안내]
 
@@ -529,7 +581,6 @@ https://myounguk.github.io/aqua/
 ※ 스마트폰 웹 브라우저 메뉴에서 [홈 화면에 추가]를 누르시면 앱처럼 편리하게 이용하실 수 있습니다.
       </div>
 
-      <!-- 액션 버튼 -->
       <div class="space-y-2">
         <button onclick="shareKakaoGuide()" class="w-full py-3 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
           <span>🚀 카카오톡 / SNS 앱으로 바로 전송</span>
@@ -549,7 +600,7 @@ https://myounguk.github.io/aqua/
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
-    // 1. Firebase 설정 (v10 compat)
+    // 1. Firebase 설정
     const firebaseConfig = {
       apiKey: "AIzaSyAYUPD866jEhz00UqFN7qdiWW1uo-fsCyQ",
       authDomain: "aqua-reservation.firebaseapp.com",
@@ -574,13 +625,15 @@ https://myounguk.github.io/aqua/
     ];
 
     // 3. 상태 관리 변수
-    let currentUser = null; // { id, studentName, age, guardianName, guardianPhone, emergencyPhone, voucherType }
+    let currentUser = null;
     let selectedProgramId = null;
     let selectedScubaLocation = "수영장";
     let selectedNoteTag = "";
     let reservationsForSelectedDate = [];
-    let blockedDatesMap = {}; // { '2026-12-11': '센터 정기휴무', ... }
-    const ADMIN_PIN = "0124";
+    let blockedDatesMap = {};
+    let blockMode = 'single'; // 'single' | 'range'
+    let selectedWeekdays = [0, 1, 2, 3, 4, 5, 6]; // 0: 일 ~ 6: 토
+    const ADMIN_PIN = "1234";
 
     // 4. 초기화 및 진입점
     document.addEventListener("DOMContentLoaded", async () => {
@@ -588,20 +641,25 @@ https://myounguk.github.io/aqua/
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
       
       const dateEl = document.getElementById("selectedDate");
-      if (dateEl) dateEl.value = `${yyyy}-${mm}-${dd}`;
+      if (dateEl) dateEl.value = todayStr;
       
       const adminMonthEl = document.getElementById("adminFilterMonth");
       if (adminMonthEl) adminMonthEl.value = `${yyyy}-${mm}`;
 
-      const blockDateEl = document.getElementById("blockDateInput");
-      if (blockDateEl) blockDateEl.value = `${yyyy}-${mm}-${dd}`;
+      const singleDateEl = document.getElementById("blockDateSingle");
+      if (singleDateEl) singleDateEl.value = todayStr;
 
-      // 휴무일 데이터 초기 로드
+      const startDateEl = document.getElementById("blockDateStart");
+      if (startDateEl) startDateEl.value = todayStr;
+
+      const endDateEl = document.getElementById("blockDateEnd");
+      if (endDateEl) endDateEl.value = todayStr;
+
       await loadBlockedDates();
 
-      // 세션 복원 시도
       const saved = localStorage.getItem("aqua_user");
       if (saved) {
         try {
@@ -674,7 +732,57 @@ https://myounguk.github.io/aqua/
       return phoneStr;
     }
 
-    // 7. 휴무일 로드 및 차단 관리 로직 (NEW)
+    // 7. 휴무일 관리 로직 (단일 & 다중/기간 일괄 차단)
+    function switchBlockMode(mode) {
+      blockMode = mode;
+      const singleBox = document.getElementById("blockModeSingleBox");
+      const rangeBox = document.getElementById("blockModeRangeBox");
+      const btnSingle = document.getElementById("btnModeSingle");
+      const btnRange = document.getElementById("btnModeRange");
+
+      if (mode === 'single') {
+        singleBox.classList.remove("hidden");
+        rangeBox.classList.add("hidden");
+        btnSingle.className = "px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold transition";
+        btnRange.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition";
+      } else {
+        singleBox.classList.add("hidden");
+        rangeBox.classList.remove("hidden");
+        btnRange.className = "px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold transition";
+        btnSingle.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition";
+      }
+    }
+
+    function toggleWeekdayChip(dayNum) {
+      const idx = selectedWeekdays.indexOf(dayNum);
+      const btn = document.getElementById(`wdBtn_${dayNum}`);
+      if (idx > -1) {
+        selectedWeekdays.splice(idx, 1);
+        if (btn) btn.classList.remove("active");
+      } else {
+        selectedWeekdays.push(dayNum);
+        if (btn) btn.classList.add("active");
+      }
+    }
+
+    function setWeekdayPreset(preset) {
+      for (let i = 0; i <= 6; i++) {
+        const btn = document.getElementById(`wdBtn_${i}`);
+        if (btn) btn.classList.remove("active");
+      }
+      if (preset === 'weekdays') {
+        selectedWeekdays = [1, 2, 3, 4, 5];
+      } else if (preset === 'weekend') {
+        selectedWeekdays = [0, 6];
+      } else if (preset === 'all') {
+        selectedWeekdays = [0, 1, 2, 3, 4, 5, 6];
+      }
+      selectedWeekdays.forEach(d => {
+        const btn = document.getElementById(`wdBtn_${d}`);
+        if (btn) btn.classList.add("active");
+      });
+    }
+
     async function loadBlockedDates() {
       try {
         const snap = await db.collection("blocked_dates").get();
@@ -690,23 +798,71 @@ https://myounguk.github.io/aqua/
 
     async function handleAddBlockedDate(e) {
       e.preventDefault();
-      const dateVal = document.getElementById("blockDateInput").value;
       const reasonVal = document.getElementById("blockReasonInput").value.trim() || "센터 정기휴무";
+      let targetDates = [];
 
-      if (!dateVal) {
-        alert("차단할 날짜를 선택해주세요.");
-        return;
+      if (blockMode === 'single') {
+        const singleDate = document.getElementById("blockDateSingle").value;
+        if (!singleDate) {
+          alert("차단할 날짜를 선택해주세요.");
+          return;
+        }
+        targetDates.push(singleDate);
+      } else {
+        const startDate = document.getElementById("blockDateStart").value;
+        const endDate = document.getElementById("blockDateEnd").value;
+
+        if (!startDate || !endDate) {
+          alert("시작일과 종료일을 모두 입력해주세요.");
+          return;
+        }
+        if (startDate > endDate) {
+          alert("종료일은 시작일보다 이전일 수 없습니다.");
+          return;
+        }
+        if (selectedWeekdays.length === 0) {
+          alert("적용할 요일을 최소 1개 이상 선택해주세요.");
+          return;
+        }
+
+        let cur = new Date(startDate + 'T00:00:00');
+        const endDt = new Date(endDate + 'T00:00:00');
+
+        while (cur <= endDt) {
+          const day = cur.getDay();
+          if (selectedWeekdays.includes(day)) {
+            const y = cur.getFullYear();
+            const m = String(cur.getMonth() + 1).padStart(2, '0');
+            const d = String(cur.getDate()).padStart(2, '0');
+            targetDates.push(`${y}-${m}-${d}`);
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+
+        if (targetDates.length === 0) {
+          alert("선택하신 기간 내에 지정된 요일에 해당하는 날짜가 없습니다.");
+          return;
+        }
+
+        if (!confirm(`총 ${targetDates.length}개의 날짜를 [${reasonVal}] 사유로 일괄 예약 차단하시겠습니까?`)) {
+          return;
+        }
       }
 
       try {
-        await db.collection("blocked_dates").doc(dateVal).set({
-          date: dateVal,
-          reason: reasonVal,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        const batch = db.batch();
+        targetDates.forEach(dateStr => {
+          const ref = db.collection("blocked_dates").doc(dateStr);
+          batch.set(ref, {
+            date: dateStr,
+            reason: reasonVal,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          blockedDatesMap[dateStr] = reasonVal;
         });
 
-        blockedDatesMap[dateVal] = reasonVal;
-        alert(`[${dateVal}] 날짜가 성공적으로 예약 불가일로 지정되었습니다.`);
+        await batch.commit();
+        alert(`총 ${targetDates.length}개 날짜가 성공적으로 예약 불가일로 지정되었습니다.`);
         renderBlockedDatesTable();
       } catch (err) {
         alert("휴무일 등록 실패: " + err.message);
@@ -723,6 +879,21 @@ https://myounguk.github.io/aqua/
         renderBlockedDatesTable();
       } catch (err) {
         alert("해제 실패: " + err.message);
+      }
+    }
+
+    async function resetAllBlockedDates() {
+      if (!confirm("⚠️ 등록된 모든 휴무일 데이터를 전부 삭제하고 모든 날짜를 예약 가능 상태로 변경하시겠습니까?")) return;
+      try {
+        const snap = await db.collection("blocked_dates").get();
+        const batch = db.batch();
+        snap.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        blockedDatesMap = {};
+        alert("모든 휴무일 데이터가 초기화되었습니다.");
+        renderBlockedDatesTable();
+      } catch (err) {
+        alert("휴무일 초기화 실패: " + err.message);
       }
     }
 
@@ -952,7 +1123,6 @@ https://myounguk.github.io/aqua/
       const weekStr = days[d.getDay()];
       document.getElementById("dateWeekInfo").innerText = `${dateVal.replace(/-/g, '.')} (${weekStr})`;
 
-      // 🛑 휴무일 / 예약 마감일인지 확인
       const isBlocked = blockedDatesMap.hasOwnProperty(dateVal);
       const alertBox = document.getElementById("blockedDateAlertBox");
       const progSec = document.getElementById("programSectionWrapper");
@@ -1116,7 +1286,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 16. 실시간 예약 신청 제출 (휴무일 이중 체크 포함)
+    // 16. 실시간 예약 신청 제출
     async function submitReservation() {
       if (!currentUser) {
         alert("회원 정보를 먼저 등록하거나 조회해주세요.");
@@ -1129,7 +1299,6 @@ https://myounguk.github.io/aqua/
         return;
       }
 
-      // 휴무일 차단 검증
       if (blockedDatesMap.hasOwnProperty(dateVal)) {
         alert(`해당 날짜는 [${blockedDatesMap[dateVal]}] 사유로 인해 예약이 불가합니다.`);
         return;
@@ -1244,7 +1413,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 18. 카카오톡 예약 안내문 모달 / 공유 / 복사 기능
+    // 18. 카카오톡 예약 설명서 모달 및 공유
     function getKakaoGuideMessage() {
       const el = document.getElementById("kakaoGuideText");
       return el ? el.innerText.trim() : "";
@@ -1270,9 +1439,7 @@ https://myounguk.github.io/aqua/
             url: "https://myounguk.github.io/aqua/"
           });
         } catch (err) {
-          if (err.name !== 'AbortError') {
-            copyKakaoGuideText();
-          }
+          if (err.name !== 'AbortError') copyKakaoGuideText();
         }
       } else {
         copyKakaoGuideText();
@@ -1283,10 +1450,8 @@ https://myounguk.github.io/aqua/
       const text = getKakaoGuideMessage();
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => {
-          alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기(길게 눌러 붙여넣기) 해주세요.");
-        }).catch(() => {
-          fallbackCopyText(text);
-        });
+          alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기 해주세요.");
+        }).catch(() => fallbackCopyText(text));
       } else {
         fallbackCopyText(text);
       }
