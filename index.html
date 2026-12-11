@@ -26,12 +26,13 @@
             opacity: 0.5;
             cursor: not-allowed !important;
         }
-        /* 선택된 참고사항 버튼 스타일 */
+        /* 선택된 참고사항 단일 버튼 스타일 */
         .active-chip {
             border-color: #0284c7 !important;
             background-color: #e0f2fe !important;
             color: #0369a1 !important;
             font-weight: 800 !important;
+            box-shadow: 0 0 0 2px #38bdf8;
         }
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
@@ -47,7 +48,7 @@
 
         <!-- ================= [STEP 1] 첫 인트로 화면 ================= -->
         <div id="screenIntro" style="display: flex;" class="p-8 flex-col items-center justify-center text-center my-auto space-y-6">
-            <!-- 흰색 배경의 로고 카드 -->
+            <!-- 흰색 배경의 깔끔한 로고 카드 -->
             <div class="floating w-36 h-36 bg-white rounded-3xl p-4 shadow-xl border border-slate-100 flex items-center justify-center overflow-hidden">
                 <img src="logo.png" alt="센터 로고" onerror="this.style.display='none'; document.getElementById('defaultLogoIcon').style.display='block';" class="w-full h-full object-contain">
                 <div id="defaultLogoIcon" style="display: none;" class="text-sky-500 text-5xl">🏊‍♂️</div>
@@ -160,10 +161,10 @@
                         class="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:border-sky-500 focus:bg-white">
                 </div>
 
-                <!-- 2. 프로그램 선택 (1:1 실시간 정원 & 토글) -->
+                <!-- 2. 프로그램 선택 (1:1 실시간 정원 & 단 1개 선택 토글) -->
                 <div>
                     <div class="flex justify-between items-center mb-1.5">
-                        <label class="block text-xs font-bold text-slate-700">🏊‍♂️ 2. 프로그램 및 시간 (터치로 선택/취소)</label>
+                        <label class="block text-xs font-bold text-slate-700">🏊‍♂️ 2. 프로그램 및 시간 (1인 1타임 선택)</label>
                         <span id="realtimeIndicator" class="text-xs text-sky-600 font-bold animate-pulse">● 실시간 조회중</span>
                     </div>
 
@@ -212,39 +213,43 @@
                     <input type="hidden" id="selectedProgram" required>
                 </div>
 
-                <!-- ⭐ 3. 지도 강사 참고사항 (선택형 칩 + 기타 직접입력) ⭐ -->
+                <!-- ⭐ 3. 지도 강사 참고사항 (스킨스쿠버 추가 + 1개만 단일 선택) ⭐ -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                        📝 지도 강사 참고사항 <span class="text-slate-400 font-normal">(중복 선택 가능)</span>
+                        📝 지도 강사 참고사항 <span class="text-sky-600 font-bold">(1개만 선택)</span>
                     </label>
                     
-                    <!-- 5개 선택 버튼 -->
+                    <!-- 6개 버튼 깔끔한 3열 배치 -->
                     <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="toggleNoteChip(this, '수중놀이')" 
+                        <button type="button" onclick="selectSingleNote(this, '수중놀이')" 
                             class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
                             수중놀이
                         </button>
-                        <button type="button" onclick="toggleNoteChip(this, '수중운동')" 
+                        <button type="button" onclick="selectSingleNote(this, '수중운동')" 
                             class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
                             수중운동
                         </button>
-                        <button type="button" onclick="toggleNoteChip(this, '사회성발달')" 
+                        <button type="button" onclick="selectSingleNote(this, '사회성발달')" 
                             class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
                             사회성발달
                         </button>
-                        <button type="button" onclick="toggleNoteChip(this, '수영')" 
+                        <button type="button" onclick="selectSingleNote(this, '수영')" 
                             class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
                             수영
                         </button>
-                        <button type="button" id="chipEtc" onclick="toggleEtcChip(this)" 
-                            class="note-chip col-span-2 p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
+                        <button type="button" onclick="selectSingleNote(this, '스킨스쿠버')" 
+                            class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
+                            스킨스쿠버
+                        </button>
+                        <button type="button" id="chipEtc" onclick="selectSingleNote(this, '기타')" 
+                            class="note-chip p-2.5 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition text-center">
                             기타 (직접 작성)
                         </button>
                     </div>
 
                     <!-- '기타' 선택 시 나타나는 상세 입력창 -->
                     <div id="etcInputWrapper" style="display: none;" class="mt-2.5">
-                        <input type="text" id="etcNoteInput" placeholder="장애유형, 거동상태, 희망사항 등을 적어주세요."
+                        <input type="text" id="etcNoteInput" placeholder="장애유형, 거동상태, 특이사항 등을 적어주세요."
                             class="w-full p-3 bg-white border-2 border-sky-400 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-200">
                     </div>
                 </div>
@@ -361,31 +366,33 @@
             showReservationScreen(profileData);
         });
 
-        // ================= 참고사항 선택 칩(Chip) 로직 =================
-        const selectedNotes = new Set();
+        // ⭐ 참고사항 단 1개만 선택(라디오 방식) + 재클릭 시 취소 로직 ⭐
+        let selectedNote = null;
 
-        function toggleNoteChip(btn, text) {
-            if (selectedNotes.has(text)) {
-                selectedNotes.delete(text);
-                btn.classList.remove('active-chip');
-            } else {
-                selectedNotes.add(text);
-                btn.classList.add('active-chip');
-            }
-        }
-
-        function toggleEtcChip(btn) {
+        function selectSingleNote(btn, text) {
             const wrapper = document.getElementById('etcInputWrapper');
             const input = document.getElementById('etcNoteInput');
+            const isAlreadyActive = btn.classList.contains('active-chip');
 
-            if (btn.classList.contains('active-chip')) {
-                btn.classList.remove('active-chip');
-                wrapper.style.display = 'none';
+            // 1) 모든 참고사항 버튼 비활성화
+            document.querySelectorAll('.note-chip').forEach(c => c.classList.remove('active-chip'));
+            wrapper.style.display = 'none';
+
+            if (isAlreadyActive) {
+                // 이미 켜져 있던 버튼을 다시 누르면 -> 선택 해제(취소)
+                selectedNote = null;
                 input.value = '';
             } else {
+                // 새로 누른 버튼만 활성화
                 btn.classList.add('active-chip');
-                wrapper.style.display = 'block';
-                input.focus();
+                selectedNote = text;
+
+                if (text === '기타') {
+                    wrapper.style.display = 'block';
+                    input.focus();
+                } else {
+                    input.value = '';
+                }
             }
         }
 
@@ -445,7 +452,7 @@
             listenSlots(e.target.value);
         });
 
-        // 프로그램 버튼 클릭 토글 로직
+        // 프로그램 버튼 클릭 토글 (1인 1타임)
         document.querySelectorAll('.program-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 if (this.disabled) return;
@@ -477,14 +484,12 @@
 
             const userProfile = getSavedProfile() || {};
 
-            // 참고사항 내용 취합
-            const noteParts = Array.from(selectedNotes);
-            const isEtcActive = document.getElementById('chipEtc').classList.contains('active-chip');
-            const etcText = document.getElementById('etcNoteInput').value.trim();
-            if (isEtcActive) {
-                noteParts.push(etcText ? `기타(${etcText})` : '기타');
+            // 최종 참고사항 문구 생성 (단일 선택)
+            let finalNote = selectedNote || '';
+            if (selectedNote === '기타') {
+                const etcText = document.getElementById('etcNoteInput').value.trim();
+                finalNote = etcText ? `기타(${etcText})` : '기타';
             }
-            const finalNote = noteParts.join(', ');
 
             const payload = {
                 date: dateInput.value,
@@ -518,7 +523,7 @@
                 // 폼 초기화
                 document.getElementById('selectedProgram').value = '';
                 document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
-                selectedNotes.clear();
+                selectedNote = null;
                 document.querySelectorAll('.note-chip').forEach(c => c.classList.remove('active-chip'));
                 document.getElementById('etcInputWrapper').style.display = 'none';
                 document.getElementById('etcNoteInput').value = '';
