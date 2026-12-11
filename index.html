@@ -1,543 +1,673 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>수중운동 실시간 예약 시스템</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>스포츠바우처 수중운동 실시간 예약 시스템</title>
 
-  <!-- Tailwind CSS -->
+  <!-- 홈 화면 바로가기 / 웹앱 아이콘 설정 (iOS & Android) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="logo.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png" />
+  <link rel="shortcut icon" href="logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="logo.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="수중운동예약" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"스포츠바우처 수중운동 실시간 예약","short_name":"수중운동예약","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#2563eb","icons":[{"src":"logo.png","sizes":"192x192 512x512","type":"image/png","purpose":"any maskable"}]}' />
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Pretendard Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- SheetJS (Excel Export) -->
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-
-  <!-- Firebase SDK (v10 compat) -->
+  <!-- Firebase JS SDK (v10 compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
-    * {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background-color: #0f172a;
-      color: #f8fafc;
-    }
-    .safe-bottom {
-      padding-bottom: env(safe-area-inset-bottom, 1rem);
-    }
-    input, select, textarea {
-      font-size: 16px !important; /* iOS zoom prevention */
-    }
-    /* Hide scrollbar for clean UI */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    * { font-family: "Pretendard JP", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; box-sizing: border-box; }
+    body { background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    input[type="date"] { max-width: 100%; min-width: 0; -webkit-appearance: none; }
+    .note-chip.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: 700; }
+    .weekday-btn.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: bold; }
+    .block-reason-chip.active { background-color: #e11d48 !important; color: #ffffff !important; border-color: #e11d48 !important; font-weight: 700; }
+    .lesson-type-card.active { border-color: #2563eb !important; background-color: #eff6ff !important; ring-width: 2px; --tw-ring-color: #2563eb; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
 
-  <!-- ==================== HEADER BAR ==================== -->
-  <header id="appHeader" class="sticky top-0 z-40 bg-blue-600/95 backdrop-blur-md border-b border-blue-500/30 text-white shadow-md transition-all">
-    <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center space-x-2.5 cursor-pointer" onclick="goToHome()">
-        <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-inner text-blue-600 font-black text-lg">
-          🌊
+  <!-- ================= TOP HEADER ================= -->
+  <header class="bg-blue-600 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center p-0.5 shadow-sm overflow-hidden">
+          <img src="logo.png" alt="로고" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='🏊';" />
         </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-tight">수중운동 실시간 예약</h1>
-          <p class="text-[11px] text-blue-100 font-medium">스포츠바우처 전문 강습</p>
-        </div>
+        <h1 class="font-bold text-base tracking-tight">수중운동 실시간 예약</h1>
       </div>
-      
-      <!-- Right Header Actions -->
-      <div id="headerUserActions" class="flex items-center space-x-1.5">
-        <button id="headerUserBtn" onclick="openProfileModal()" class="hidden text-xs bg-blue-700/80 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-full border border-blue-400/40 items-center space-x-1 transition shadow-sm">
-          <span id="headerUserName" class="font-bold">회원님</span>
-          <span>✏️</span>
-        </button>
-        <button onclick="openAdminPinModal()" class="text-xs bg-slate-800/80 hover:bg-slate-900 text-slate-200 px-2.5 py-1.5 rounded-full border border-slate-700 items-center space-x-1 transition shadow-sm">
-          <span>⚙️ 관리자</span>
-        </button>
+      <div id="headerUserInfo" class="flex items-center gap-2 text-xs">
+        <!-- 로그인 상태 표시 영역 -->
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
-  <main class="max-w-md w-full mx-auto px-4 py-4 flex-1 flex flex-col">
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="max-w-xl mx-auto w-full px-4 py-4 flex-1">
 
-    <!-- 1. INTRO / START VIEW -->
-    <div id="viewIntro" class="space-y-4 my-auto py-6">
-      <div class="bg-gradient-to-b from-slate-800/90 to-slate-900/90 border border-slate-700/80 rounded-3xl p-6 shadow-2xl text-center backdrop-blur-md relative overflow-hidden">
-        <div class="absolute -top-12 -right-12 w-36 h-36 bg-blue-500/10 rounded-full blur-2xl"></div>
-        <div class="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-2xl mx-auto flex items-center justify-center text-3xl mb-4 border border-blue-500/30 shadow-inner">
-          🏊‍♂️
+    <!-- 1. 인트로 화면 (로그인 / 첫 진입) -->
+    <section id="viewIntro" class="space-y-4">
+      <div class="bg-white rounded-3xl p-6 text-center shadow-sm border border-slate-100">
+        <div class="w-24 h-24 mx-auto mb-4 bg-white rounded-3xl p-3 shadow-md border border-slate-100 flex items-center justify-center">
+          <img src="logo.png" alt="스포츠 인더스트리 랩 로고" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='🏊';" />
         </div>
-        <h2 class="text-xl font-black text-white tracking-tight mb-2">수중운동 강습 예약 시스템</h2>
-        <p class="text-xs text-slate-300 leading-relaxed mb-6 font-normal">
-          장애인 & 스포츠강좌이용권 바우처 회원을 위한<br/>
-          <strong class="text-blue-400 font-semibold">1:1 단독 집중수업</strong> 및 <strong class="text-cyan-400 font-semibold">1:3 소그룹 레슨</strong> 실시간 예약
-        </p>
+        <h2 class="text-xl font-bold text-slate-800 mb-1">스포츠바우처 수중운동 교실</h2>
+        <p class="text-xs text-slate-500 mb-5">1:1 맞춤 단독수업 & 1:3 소그룹 동반참여 실시간 예약</p>
 
         <div class="space-y-2.5">
-          <button onclick="showView('viewRegister')" class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-500/25 transition active:scale-[0.98]">
-            신규 회원 등록 후 예약하기
+          <button onclick="showView('viewRegister')" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+            <span>✨ 처음 오셨나요? 회원 등록하기</span>
           </button>
-          <button onclick="showView('viewLogin')" class="w-full py-3 bg-slate-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 rounded-xl font-semibold text-sm transition active:scale-[0.98]">
-            기존 회원 로그인 (전화번호 찾기)
+          <button onclick="showView('viewLogin')" class="w-full py-3.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition flex items-center justify-center gap-2">
+            <span>🔍 기존 등록 회원 조회 / 예약하기</span>
           </button>
-        </div>
-
-        <!-- 안내문구 -->
-        <div class="mt-6 pt-4 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
-          <span>💡 1일 1강습 원칙 준수</span>
-          <button onclick="openKakaoGuideModal()" class="text-blue-400 hover:underline font-semibold flex items-center">
-            <span>이용 안내문 보기</span> 💬
+          <button onclick="openKakaoGuideModal()" class="w-full py-3 px-4 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.582-10 8c0 2.868 1.868 5.38 4.7 6.784-.207.773-.75 2.808-.86 3.238-.135.53.195.522.41.38.169-.112 2.695-1.83 3.774-2.568.647.094 1.309.146 1.976.146 5.523 0 10-3.582 10-8s-4.477-8-10-8z"/></svg>
+            <span>💬 카카오톡으로 예약 설명서 보내기</span>
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- 2. REGISTER VIEW -->
-    <div id="viewRegister" class="hidden space-y-4 py-2">
-      <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 shadow-xl">
-        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700/70">
-          <h3 class="text-base font-extrabold text-white flex items-center gap-1.5">
-            <span>📝</span> 신규 회원 정보 등록
-          </h3>
-          <button onclick="showView('viewIntro')" class="text-xs text-slate-400 hover:text-white">✕ 닫기</button>
+      <!-- 바우처 프로그램 안내 카드 -->
+      <div class="bg-blue-50/60 rounded-3xl p-5 border border-blue-100 text-xs text-blue-900 space-y-2">
+        <div class="font-bold text-sm text-blue-800 flex items-center gap-1.5">
+          <span>ℹ️</span> 이용 안내 및 운영 원칙
+        </div>
+        <p>• <b>스포츠강좌이용권</b> 및 <b>장애인스포츠강좌이용권</b> 전용 예약 시스템입니다.</p>
+        <p>• 보다 많은 회원의 참여를 위해 <b>1인당 하루에 1개 강습</b>만 예약하실 수 있습니다.</p>
+        <p>• <b>1:1 맞춤 집중수업</b>과 친구/또래와 함께하는 <b>1:3 소그룹 레슨</b>을 선택할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- 2. 신규 회원 등록 화면 -->
+    <section id="viewRegister" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">회원 등록 (최초 1회)</h2>
+          <button onclick="goHome()" class="text-xs text-slate-400 hover:text-slate-600">닫기</button>
         </div>
 
         <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3.5 text-xs">
           <div>
-            <label class="block font-bold text-slate-300 mb-1">학생 이름 <span class="text-rose-400">*</span></label>
-            <input type="text" id="regStudentName" required placeholder="예: 홍길동" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">학생 나이 (만 나이) <span class="text-rose-400">*</span></label>
-            <input type="number" id="regAge" required min="3" max="80" placeholder="예: 12" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">보호자 성함 <span class="text-rose-400">*</span></label>
-            <input type="text" id="regGuardianName" required placeholder="예: 홍판서" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">보호자 연락처 (아이디 역할) <span class="text-rose-400">*</span></label>
-            <input type="tel" id="regGuardianPhone" required placeholder="010-0000-0000" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">비상 연락처 (선택)</label>
-            <input type="tel" id="regEmergencyPhone" placeholder="010-0000-0000" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">바우처 이용권 종류 <span class="text-rose-400">*</span></label>
-            <select id="regVoucherType" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-              <option value="장애인스포츠강좌이용권">장애인스포츠강좌이용권</option>
-              <option value="스포츠강좌이용권">스포츠강좌이용권</option>
-              <option value="일반/기타">기타 / 일반 참여</option>
-            </select>
+            <label class="block font-semibold text-slate-600 mb-1">바우처 구분 *</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center gap-1.5 p-3 rounded-xl border border-slate-200 cursor-pointer font-medium has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 transition">
+                <input type="radio" name="regVoucherType" value="장애인스포츠강좌이용권" checked class="accent-blue-600" />
+                <span>장애인스포츠바우처</span>
+              </label>
+              <label class="flex items-center justify-center gap-1.5 p-3 rounded-xl border border-slate-200 cursor-pointer font-medium has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 transition">
+                <input type="radio" name="regVoucherType" value="스포츠강좌이용권" class="accent-blue-600" />
+                <span>일반 스포츠바우처</span>
+              </label>
+            </div>
           </div>
 
-          <div class="pt-2">
-            <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-500/30 transition active:scale-[0.98]">
-              회원 등록 완료 및 예약 시작
-            </button>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">학생 이름 *</label>
+              <input type="text" id="regStudentName" required placeholder="예: 홍길동" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">학생 나이 (만 나이) *</label>
+              <input type="number" id="regAge" required placeholder="예: 12" min="1" max="99" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
           </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">보호자 성함 *</label>
+              <input type="text" id="regGuardianName" required placeholder="예: 홍판서" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">보호자 연락처 *</label>
+              <input type="tel" id="regGuardianPhone" required placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">비상 연락처 (선택)</label>
+            <input type="tel" id="regEmergencyPhone" placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition text-sm mt-4">
+            등록 완료 및 예약하기
+          </button>
         </form>
       </div>
-    </div>
+    </section>
 
-    <!-- 3. LOGIN VIEW -->
-    <div id="viewLogin" class="hidden space-y-4 py-4 my-auto">
-      <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 shadow-xl">
-        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700/70">
-          <h3 class="text-base font-extrabold text-white flex items-center gap-1.5">
-            <span>🔑</span> 기존 회원 로그인
-          </h3>
-          <button onclick="showView('viewIntro')" class="text-xs text-slate-400 hover:text-white">✕ 닫기</button>
+    <!-- 3. 기존 회원 로그인/조회 화면 -->
+    <section id="viewLogin" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">기존 회원 조회</h2>
+          <button onclick="goHome()" class="text-xs text-slate-400 hover:text-slate-600">닫기</button>
         </div>
 
         <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-3.5 text-xs">
           <div>
-            <label class="block font-bold text-slate-300 mb-1">등록된 보호자 연락처</label>
-            <input type="tel" id="loginPhone" required placeholder="010-0000-0000 (숫자만 입력 가능)" class="w-full px-3.5 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-white text-sm placeholder-slate-500 focus:outline-none focus:border-blue-500">
+            <label class="block font-semibold text-slate-600 mb-1">학생 이름 *</label>
+            <input type="text" id="loginStudentName" required placeholder="등록된 학생 이름" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">학생 이름 (동명이인 확인용)</label>
-            <input type="text" id="loginStudentName" required placeholder="예: 홍길동" class="w-full px-3.5 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-white text-sm placeholder-slate-500 focus:outline-none focus:border-blue-500">
+            <label class="block font-semibold text-slate-600 mb-1">보호자 연락처 뒤 4자리 또는 전체 *</label>
+            <input type="tel" id="loginPhone" required placeholder="예: 0966 또는 010-2103-0966" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
           </div>
-          <div class="pt-2">
-            <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-500/30 transition active:scale-[0.98]">
-              확인 후 예약화면 이동
-            </button>
-          </div>
+
+          <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition text-sm mt-2">
+            회원 확인 및 예약창 열기
+          </button>
         </form>
       </div>
-    </div>
+    </section>
 
-    <!-- 4. PROFILE EDIT VIEW -->
-    <div id="viewProfileEdit" class="hidden space-y-4 py-2">
-      <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 shadow-xl">
-        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700/70">
-          <h3 class="text-base font-extrabold text-white flex items-center gap-1.5">
-            <span>✏️</span> 내 회원 정보 수정
-          </h3>
-          <button onclick="showView('viewBooking')" class="text-xs text-slate-400 hover:text-white">✕ 닫기</button>
+    <!-- 4. 프로필 정보 수정 모달 / 카드 -->
+    <section id="viewProfileEdit" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">회원 정보 수정 / 삭제</h2>
+          <button onclick="showView('viewBooking')" class="text-xs text-slate-400 hover:text-slate-600">취소</button>
         </div>
 
-        <form id="formProfileEdit" onsubmit="handleProfileUpdate(event)" class="space-y-3.5 text-xs">
+        <form id="formProfileEdit" onsubmit="handleUpdateProfile(event)" class="space-y-3.5 text-xs">
           <div>
-            <label class="block font-bold text-slate-300 mb-1">학생 이름</label>
-            <input type="text" id="editStudentName" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">학생 나이 (만 나이)</label>
-            <input type="number" id="editAge" required min="3" max="80" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">보호자 성함</label>
-            <input type="text" id="editGuardianName" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">보호자 연락처</label>
-            <input type="tel" id="editGuardianPhone" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">비상 연락처</label>
-            <input type="tel" id="editEmergencyPhone" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">바우처 이용권 종류</label>
-            <select id="editVoucherType" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500">
-              <option value="장애인스포츠강좌이용권">장애인스포츠강좌이용권</option>
-              <option value="스포츠강좌이용권">스포츠강좌이용권</option>
-              <option value="일반/기타">기타 / 일반 참여</option>
-            </select>
+            <label class="block font-semibold text-slate-600 mb-1">바우처 구분 *</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center gap-1.5 p-3 rounded-xl border border-slate-200 cursor-pointer font-medium has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 transition">
+                <input type="radio" name="editVoucherType" id="editVoucherType_disabled" value="장애인스포츠강좌이용권" class="accent-blue-600" />
+                <span>장애인스포츠바우처</span>
+              </label>
+              <label class="flex items-center justify-center gap-1.5 p-3 rounded-xl border border-slate-200 cursor-pointer font-medium has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 transition">
+                <input type="radio" name="editVoucherType" id="editVoucherType_normal" value="스포츠강좌이용권" class="accent-blue-600" />
+                <span>일반 스포츠바우처</span>
+              </label>
+            </div>
           </div>
 
-          <div class="pt-2 flex gap-2">
-            <button type="button" onclick="handleLogout()" class="w-1/3 py-3 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl font-bold transition">
-              로그아웃
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">학생 이름 (수정불가)</label>
+              <input type="text" id="editStudentName" readonly class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-100 font-bold text-slate-600 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">학생 나이 (만 나이) *</label>
+              <input type="number" id="editAge" required min="1" max="99" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">보호자 성함 *</label>
+              <input type="text" id="editGuardianName" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">보호자 연락처 *</label>
+              <input type="tel" id="editGuardianPhone" required oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">비상 연락처 (선택)</label>
+            <input type="tel" id="editEmergencyPhone" oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="submit" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition">
+              수정 내용 저장
             </button>
-            <button type="submit" class="w-2/3 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold shadow-lg shadow-blue-500/30 transition">
-              수정 저장
+            <button type="button" onclick="handleDeleteProfile()" class="px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-2xl transition border border-red-200">
+              삭제
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </section>
 
-    <!-- 5. MAIN BOOKING VIEW -->
-    <div id="viewBooking" class="hidden space-y-4">
+    <!-- 5. 실시간 예약 신청 화면 (회원 로그인 후) -->
+    <section id="viewBooking" class="hidden space-y-4">
       
-      <!-- User Info Summary Card -->
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-md backdrop-blur flex items-center justify-between">
+      <!-- 내 프로필 간략 요약 카드 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
         <div>
-          <div class="flex items-center space-x-2">
-            <span id="cardStudentName" class="font-extrabold text-base text-white">홍길동</span>
-            <span id="cardAge" class="text-xs px-2 py-0.5 bg-blue-900/60 text-blue-300 border border-blue-700/50 rounded-full font-medium">만 12세</span>
+          <div class="flex items-center gap-2">
+            <span id="cardStudentName" class="font-bold text-slate-800 text-base">홍길동</span>
+            <span id="cardAge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">만 12세</span>
           </div>
-          <p id="cardGuardianInfo" class="text-xs text-slate-400 mt-1">보호자: 홍판서 (010-0000-0000)</p>
-          <p id="cardVoucherType" class="text-[11px] text-cyan-400 font-semibold mt-0.5">장애인스포츠강좌이용권</p>
+          <div class="text-xs text-slate-500 mt-0.5">
+            보호자: <span id="cardGuardianName">홍판서</span> (<span id="cardGuardianPhone">010-0000-0000</span>)
+          </div>
+          <div id="cardVoucherBadge" class="text-[11px] font-semibold text-blue-600 mt-0.5">
+            장애인스포츠강좌이용권
+          </div>
         </div>
-        <button onclick="openProfileModal()" class="px-3 py-1.5 bg-slate-700/80 hover:bg-slate-700 text-slate-200 text-xs rounded-xl border border-slate-600/60 font-semibold transition">
+        <button onclick="openProfileEdit()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
           수정
         </button>
       </div>
 
-      <!-- 1. DATE SELECTION -->
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-md">
-        <div class="flex items-center justify-between mb-2">
-          <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-            <span>1.</span> 예약 날짜 선택
-          </label>
-          <span id="selectedDateBadge" class="text-xs font-bold text-blue-400"></span>
+      <!-- 1. 예약 날짜 선택 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2.5">
+          <label class="font-bold text-slate-800 text-sm">1. 예약 날짜 선택</label>
+          <span id="dateWeekInfo" class="text-xs font-semibold text-blue-600"></span>
         </div>
-        <input type="date" id="bookingDateInput" onchange="onDateChange()" class="w-full box-border min-w-0 px-3.5 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white font-bold text-center text-base focus:outline-none focus:border-blue-500 appearance-none">
+        <div class="w-full">
+          <input type="date" id="selectedDate" onchange="onDateChange()" class="w-full box-border px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-center font-bold text-slate-800 text-base focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition appearance-none cursor-pointer" />
+        </div>
       </div>
 
-      <!-- 2. PROGRAM SLOTS -->
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-md space-y-3">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-            <span>2.</span> 강습 프로그램 선택
-          </label>
-          <span class="text-[11px] text-blue-400 font-medium">1일 1강습 원칙</span>
+      <!-- ⛔ 휴무일 / 예약 마감일 차단 안내 카드 -->
+      <div id="blockedDateAlertBox" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 text-center space-y-2">
+        <div class="text-3xl">🚫</div>
+        <h3 class="font-bold text-rose-800 text-base">강습 예약 불가 안내</h3>
+        <p class="text-xs text-rose-700 leading-relaxed" id="blockedDateAlertReason">
+          해당 날짜는 센터 휴무 또는 강습 미운영일입니다.<br/>다른 날짜를 선택해주시기 바랍니다.
+        </p>
+      </div>
+
+      <!-- 2. 프로그램 및 시간 선택 (1일 1강습 제약 적용) -->
+      <div id="programSectionWrapper" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between mb-1">
+          <label class="font-bold text-slate-800 text-sm">2. 강습 프로그램 선택</label>
+          <span class="text-[11px] font-semibold text-blue-600">1일 1강습 원칙</span>
         </div>
 
-        <!-- 1-day 1-class Alert Banner (Dynamic) -->
-        <div id="dayLimitNotice" class="hidden p-3 bg-blue-950/60 border border-blue-800/60 rounded-xl text-xs text-blue-200 flex items-start gap-2">
-          <span class="text-blue-400 text-sm">ℹ️</span>
-          <div class="flex-1">
-            <span id="dayLimitText" class="font-medium">선택하신 날짜에 이미 예약된 강습이 있습니다.</span>
+        <!-- 오늘 이미 예약이 있는 경우 상단 알림 배너 -->
+        <div id="alreadyBookedTodayNotice" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span>ℹ️</span>
+            <span>선택하신 날짜에 이미 예약된 강습이 있습니다.</span>
+          </div>
+        </div>
+        
+        <!-- 실시간 슬롯 목록 -->
+        <div id="programSlotsContainer" class="space-y-2.5">
+          <!-- JS 실시간 동적 렌더링 -->
+        </div>
+
+        <!-- 2-1. 수업 방식 선택 카드 (1:1 vs 1:3) -->
+        <div id="lessonTypeWrapper" class="hidden mt-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="text-xs font-bold text-slate-800 flex items-center justify-between">
+            <span>✨ 희망 수업 방식 선택</span>
+            <span class="text-[11px] text-blue-600 font-semibold" id="lessonTypeSubText">수업 형태를 선택해주세요</span>
+          </div>
+
+          <!-- 신규 오픈 슬롯인 경우: 1:1 vs 1:3 직접 선택 -->
+          <div id="lessonTypeChoiceArea" class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" id="btnLesson_11" onclick="setLessonType('one_on_one')" class="lesson-type-card active p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="font-bold text-slate-900 flex items-center gap-1">
+                  <span>🎯 1:1 집중수업</span>
+                  <span class="text-[10px] px-1 bg-blue-600 text-white rounded font-medium">단독</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">나 혼자 전담 집중 강습</div>
+              </div>
+            </button>
+            <button type="button" id="btnLesson_group" onclick="setLessonType('group')" class="lesson-type-card p-3 rounded-xl border border-slate-200 bg-white text-left transition flex flex-col justify-between hover:border-slate-300">
+              <div>
+                <div class="font-bold text-slate-900 flex items-center gap-1">
+                  <span>👥 1:3 소그룹</span>
+                  <span class="text-[10px] px-1 bg-emerald-600 text-white rounded font-medium">친구/동반</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">친구/또래와 함께 강습 (최대 3명)</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 이미 1:3 소그룹이 진행 중인 슬롯에 참여하는 경우 -->
+          <div id="lessonTypeJoinedGroupArea" class="hidden p-3 bg-blue-100/70 rounded-xl border border-blue-300 text-xs text-blue-900 space-y-1">
+            <div class="font-bold flex items-center justify-between">
+              <span>👥 1:3 소그룹 동반 참여</span>
+              <span id="groupVacancyBadge" class="bg-blue-600 text-white px-2 py-0.5 rounded-full text-[10px]">잔여 2자리</span>
+            </div>
+            <p id="groupExistingMembersText" class="text-[11px] text-blue-800 font-semibold">
+              현재 참여 회원: 홍길동
+            </p>
+            <p class="text-[10px] text-blue-700">
+              ※ 앞서 신청한 친구/회원과 함께 수업이 진행됩니다.
+            </p>
           </div>
         </div>
 
-        <!-- Holiday / Blocked Day Alert Banner -->
-        <div id="holidayNotice" class="hidden p-3.5 bg-rose-950/70 border border-rose-800/80 rounded-xl text-xs text-rose-200 flex items-center gap-2">
-          <span class="text-rose-400 text-base">⛔</span>
-          <div class="flex-1 font-semibold" id="holidayReasonText">해당 일자는 강습 휴무일입니다.</div>
-        </div>
-
-        <!-- Slot Cards Container -->
-        <div id="slotsContainer" class="space-y-2.5">
-          <!-- Dynamically Rendered via JS -->
-          <div class="text-center py-8 text-xs text-slate-400 animate-pulse">
-            강습 현황을 실시간으로 불러오는 중...
+        <!-- 스킨스쿠버 선택 시 장소 옵션 (수영장 / 바다) -->
+        <div id="scubaLocationBox" class="hidden mt-3 p-3.5 bg-blue-50/70 rounded-2xl border border-blue-200 space-y-2">
+          <div class="text-xs font-bold text-blue-900 flex items-center justify-between">
+            <span>📍 스킨스쿠버 교육 장소 선택</span>
+            <span class="text-[11px] text-blue-600 font-normal">장소에 따라 수업 시간이 변경됩니다</span>
           </div>
+          <div class="grid grid-cols-2 gap-2 text-xs" id="scubaLocationBtnGroup">
+            <button type="button" id="locBtn_pool" onclick="selectScubaLocation('수영장')" class="py-2.5 px-3 rounded-xl border border-blue-300 bg-white font-semibold text-blue-800 hover:bg-blue-100/50 transition">
+              🏊 수영장 (표준시간)
+            </button>
+            <button type="button" id="locBtn_sea" onclick="selectScubaLocation('바다(해양)')" class="py-2.5 px-3 rounded-xl border border-blue-300 bg-white font-semibold text-blue-800 hover:bg-blue-100/50 transition">
+              🌊 바다/해양 (1시간 일찍 시작)
+            </button>
+          </div>
+          <p id="scubaLocationFixedText" class="hidden text-[11px] font-semibold text-blue-800 bg-white/80 p-2 rounded-lg"></p>
         </div>
       </div>
-    </div>
 
-    <!-- ==================== ADMIN VIEW ==================== -->
-    <div id="viewAdmin" class="hidden space-y-4 py-2">
-      <!-- Admin Top Bar -->
-      <div class="bg-slate-850 bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-xl flex items-center justify-between">
+      <!-- 3. 지도교사 참고사항 -->
+      <div id="noteSectionWrapper" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2.5">
+          <label class="font-bold text-slate-800 text-sm">3. 지도강사 참고사항 (1개 선택)</label>
+          <span class="text-[11px] text-slate-400">필요시 선택</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-2.5">
+          <button type="button" onclick="toggleNoteChip('수중놀이')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수중놀이">수중놀이</button>
+          <button type="button" onclick="toggleNoteChip('수중운동')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수중운동">수중운동</button>
+          <button type="button" onclick="toggleNoteChip('사회성발달')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="사회성발달">사회성발달</button>
+          <button type="button" onclick="toggleNoteChip('수영')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수영">수영</button>
+          <button type="button" onclick="toggleNoteChip('스킨스쿠버교육')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="스킨스쿠버교육">스킨스쿠버교육</button>
+          <button type="button" onclick="toggleNoteChip('펀다이빙')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="펀다이빙">펀다이빙</button>
+          <button type="button" onclick="toggleNoteChip('기타')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="기타">기타 (직접 작성)</button>
+        </div>
+
+        <input type="text" id="noteInput" placeholder="지도강사에게 전달할 특이사항이 있다면 적어주세요." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <!-- 최종 예약 확정 버튼 -->
+      <button id="btnSubmitReservation" onclick="submitReservation()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-md transition text-base flex items-center justify-center gap-2">
+        <span>📅 선택한 일정으로 실시간 예약 확정하기</span>
+      </button>
+
+      <!-- 내 지난 / 예정 예약 목록 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
+        <h3 class="font-bold text-slate-800 text-sm mb-3">내 예약 내역</h3>
+        <div id="myReservationList" class="space-y-2 text-xs">
+          <!-- JS 실시간 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 관리자 통합 대시보드 화면 -->
+    <section id="viewAdmin" class="hidden space-y-4">
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-md flex items-center justify-between">
         <div>
-          <h2 class="text-base font-black text-white flex items-center gap-1.5">
-            <span>⚙️</span> 관리자 대시보드
-          </h2>
-          <p class="text-[11px] text-slate-400">강습 예약 실시간 통합 관리</p>
+          <h2 class="text-base font-bold">관리자 통합 모드</h2>
+          <p class="text-xs text-slate-400">실시간 1:1 및 소그룹 예약, 회원 및 휴무일 관리</p>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="exportToExcel()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1">
-            <span>📥</span> 엑셀저장
-          </button>
-          <button onclick="exitAdminView()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded-lg transition">
-            나가기
-          </button>
-        </div>
+        <button onclick="exitAdmin()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition border border-slate-700">
+          관리자 종료
+        </button>
       </div>
 
-      <!-- Admin Tab Navigation -->
-      <div class="grid grid-cols-3 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/80 text-xs font-bold">
-        <button id="adminTabBtn1" onclick="switchAdminTab('reservations')" class="py-2 rounded-lg bg-blue-600 text-white shadow transition">
+      <!-- 관리자 3단 탭 전환 -->
+      <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-200 p-1 text-xs font-bold text-center">
+        <button id="tabBtnReservations" onclick="switchAdminTab('reservations')" class="py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition">
           예약 현황
         </button>
-        <button id="adminTabBtn2" onclick="switchAdminTab('members')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">
+        <button id="tabBtnMembers" onclick="switchAdminTab('members')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
           회원 명단
         </button>
-        <button id="adminTabBtn3" onclick="switchAdminTab('holidays')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">
+        <button id="tabBtnBlockedDates" onclick="switchAdminTab('blockedDates')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
           휴무일 설정
         </button>
       </div>
 
-      <!-- TAB 1: RESERVATIONS -->
-      <div id="adminTabContent_reservations" class="space-y-3">
-        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-md space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-200">날짜별 예약 조회</span>
-            <input type="date" id="adminFilterDate" onchange="loadAdminReservations()" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-semibold">
+      <!-- 탭 1: 예약 현황 관리 -->
+      <div id="adminTabReservations" class="space-y-3">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-700 whitespace-nowrap">조회 월</span>
+            <input type="month" id="adminFilterMonth" onchange="loadAdminReservations()" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800" />
           </div>
-          <div id="adminReservationsList" class="space-y-2 text-xs">
-            <!-- Dynamically Loaded -->
+          <div class="flex items-center gap-2">
+            <button onclick="resetAllReservations()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition flex items-center gap-1">
+              🗑️ <span>전체 예약 초기화</span>
+            </button>
+            <button onclick="exportToExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>📥 바우처 쿠폰 엑셀</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100">
+                  <th class="p-3 text-center whitespace-nowrap">날짜</th>
+                  <th class="p-3 text-center whitespace-nowrap">수업구분</th>
+                  <th class="p-3 text-left whitespace-nowrap">프로그램 / 장소</th>
+                  <th class="p-3 text-center whitespace-nowrap">학생명(나이)</th>
+                  <th class="p-3 text-left whitespace-nowrap">보호자 / 연락처</th>
+                  <th class="p-3 text-left whitespace-nowrap">참고사항</th>
+                  <th class="p-3 text-center whitespace-nowrap">관리</th>
+                </tr>
+              </thead>
+              <tbody id="adminReservationTableBody" class="text-xs divide-y divide-slate-100">
+                <!-- JS 실시간 렌더링 -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: MEMBERS -->
-      <div id="adminTabContent_members" class="hidden space-y-3">
-        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-md space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-200">등록 회원 전체 (<span id="adminMemberCount">0</span>명)</span>
-            <input type="text" id="adminMemberSearch" oninput="filterAdminMembers()" placeholder="이름/연락처 검색" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white">
+      <!-- 탭 2: 회원 / 연락처 관리 -->
+      <div id="adminTabMembers" class="hidden space-y-3">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">전체 등록 회원 명단</span>
+          <div class="flex items-center gap-2">
+            <button onclick="resetAllMembers()" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition flex items-center gap-1">
+              🗑️ <span>명단 초기화</span>
+            </button>
+            <button onclick="exportMembersToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
+              <span>📥 명부 엑셀</span>
+            </button>
           </div>
-          <div id="adminMembersList" class="space-y-2 text-xs max-h-96 overflow-y-auto no-scrollbar">
-            <!-- Dynamically Loaded -->
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100">
+                  <th class="p-3 text-left whitespace-nowrap">학생명(나이)</th>
+                  <th class="p-3 text-left whitespace-nowrap">바우처 유형</th>
+                  <th class="p-3 text-left whitespace-nowrap">보호자 성함</th>
+                  <th class="p-3 text-left whitespace-nowrap">연락처 / 비상연락</th>
+                  <th class="p-3 text-center whitespace-nowrap">문자/통화</th>
+                </tr>
+              </thead>
+              <tbody id="adminMemberTableBody" class="text-xs divide-y divide-slate-100">
+                <!-- JS 렌더링 -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: HOLIDAYS / BLOCKED DATES -->
-      <div id="adminTabContent_holidays" class="hidden space-y-3">
-        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-md space-y-3 text-xs">
-          <span class="font-bold text-slate-200 block border-b border-slate-700 pb-2">🚫 휴무일 및 예약 차단 추가</span>
+      <!-- 탭 3: 휴무일 / 예약 마감일 설정 -->
+      <div id="adminTabBlockedDates" class="hidden space-y-3">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-4 text-xs">
           
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">시작일</label>
-              <input type="date" id="holidayStartDate" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
+          <div class="space-y-2.5 pb-3 border-b border-slate-100">
+            <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+              <span>⛔</span> <span>강습 휴무일 / 예약 차단 설정</span>
             </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">종료일 (선택)</label>
-              <input type="date" id="holidayEndDate" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
-            </div>
-          </div>
-
-          <!-- Quick Reason Chips -->
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1.5">사유 빠른 선택</label>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setHolidayReason('대학강의')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">대학강의</button>
-              <button type="button" onclick="setHolidayReason('기상악화')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">기상악화</button>
-              <button type="button" onclick="setHolidayReason('학회세미나')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">학회세미나</button>
-              <button type="button" onclick="setHolidayReason('시설점검')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">시설점검</button>
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl gap-1 text-xs">
+              <button type="button" id="btnModeSingle" onclick="switchBlockMode('single')" class="py-2 rounded-xl bg-blue-600 text-white font-bold transition text-center shadow-sm">
+                하루 선택
+              </button>
+              <button type="button" id="btnModeRange" onclick="switchBlockMode('range')" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold transition text-center">
+                기간 / 여러 날 일괄
+              </button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">휴무/차단 사유 직접 입력</label>
-            <input type="text" id="holidayReasonInput" placeholder="예: 대학 강의 일정으로 강습 불가" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
-          </div>
+          <form onsubmit="handleAddBlockedDate(event)" class="space-y-3.5">
+            
+            <div id="blockModeSingleBox" class="space-y-1.5">
+              <label class="block font-semibold text-slate-600">차단할 특정 날짜 *</label>
+              <div class="w-full min-w-0">
+                <input type="date" id="blockDateSingle" class="w-full min-w-0 box-border px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
+              </div>
+            </div>
 
-          <button onclick="handleAddHoliday()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl transition shadow">
-            휴무일 등록하기
-          </button>
+            <div id="blockModeRangeBox" class="hidden space-y-3">
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <div class="min-w-0">
+                  <label class="block font-semibold text-slate-600 mb-1">시작일 *</label>
+                  <input type="date" id="blockDateStart" class="w-full min-w-0 box-border px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
+                </div>
+                <div class="min-w-0">
+                  <label class="block font-semibold text-slate-600 mb-1">종료일 *</label>
+                  <input type="date" id="blockDateEnd" class="w-full min-w-0 box-border px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
+                </div>
+              </div>
+
+              <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-slate-700">적용할 요일</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setWeekdayPreset('weekdays')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 font-medium">평일(월~금)</button>
+                    <button type="button" onclick="setWeekdayPreset('weekend')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 font-medium">주말(토/일)</button>
+                    <button type="button" onclick="setWeekdayPreset('all')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 font-medium">매일</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                  <button type="button" onclick="toggleWeekdayChip(1)" id="wdBtn_1" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">월</button>
+                  <button type="button" onclick="toggleWeekdayChip(2)" id="wdBtn_2" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">화</button>
+                  <button type="button" onclick="toggleWeekdayChip(3)" id="wdBtn_3" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">수</button>
+                  <button type="button" onclick="toggleWeekdayChip(4)" id="wdBtn_4" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">목</button>
+                  <button type="button" onclick="toggleWeekdayChip(5)" id="wdBtn_5" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">금</button>
+                  <button type="button" onclick="toggleWeekdayChip(6)" id="wdBtn_6" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-blue-600 text-xs font-semibold">토</button>
+                  <button type="button" onclick="toggleWeekdayChip(0)" id="wdBtn_0" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-rose-600 text-xs font-semibold">일</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block font-semibold text-slate-600">휴무 / 차단 사유 선택 *</label>
+              
+              <div class="flex flex-wrap gap-1.5 mb-1.5">
+                <button type="button" onclick="selectBlockReason('대학강의')" class="block-reason-chip active px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="대학강의">대학강의</button>
+                <button type="button" onclick="selectBlockReason('기상악화')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="기상악화">기상악화</button>
+                <button type="button" onclick="selectBlockReason('학회세미나')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="학회세미나">학회세미나</button>
+                <button type="button" onclick="selectBlockReason('시설점검')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="시설점검">시설점검</button>
+                <button type="button" onclick="selectBlockReason('기타')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="기타">기타 (직접 입력)</button>
+              </div>
+
+              <input type="text" id="blockReasonInput" required placeholder="휴무 사유를 선택하거나 입력하세요." value="대학강의" class="w-full min-w-0 box-border px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-1.5 text-xs">
+              <span>🚫 선택한 일정 예약 일괄 차단하기</span>
+            </button>
+          </form>
         </div>
 
-        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-md space-y-2 text-xs">
-          <span class="font-bold text-slate-200 block border-b border-slate-700 pb-2">📋 등록된 휴무일 목록</span>
-          <div id="adminHolidaysList" class="space-y-1.5 max-h-60 overflow-y-auto no-scrollbar">
-            <!-- Dynamically Loaded -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">현재 등록된 휴무일 목록</span>
+              <span id="blockedCountBadge" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">0건</span>
+            </div>
+            <button onclick="resetAllBlockedDates()" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-[11px] font-bold border border-red-200 transition">
+              휴무일 전체 초기화
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-80 overflow-y-auto">
+            <table class="w-full text-left border-collapse min-w-[360px]">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100 sticky top-0">
+                  <th class="p-3 text-center whitespace-nowrap">차단 날짜</th>
+                  <th class="p-3 text-left whitespace-nowrap">휴무 / 차단 사유</th>
+                  <th class="p-3 text-center whitespace-nowrap">차단 해제</th>
+                </tr>
+              </thead>
+              <tbody id="adminBlockedDatesTableBody" class="text-xs divide-y divide-slate-100">
+                <!-- JS 렌더링 -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
-    </div>
+
+    </section>
+
   </main>
 
-  <!-- ==================== BOOKING MODAL ==================== -->
-  <div id="modalBooking" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden transition-opacity">
-    <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-      
-      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-        <div>
-          <h3 id="modalProgramTitle" class="text-base font-extrabold text-white">수중(재활)운동 - 오전</h3>
-          <p id="modalProgramTime" class="text-xs text-blue-400 font-semibold mt-0.5">10:00 ~ 11:50</p>
+  <!-- ================= KAKAO GUIDE MODAL ================= -->
+  <div id="modalKakaoGuide" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-[#FEE500] flex items-center justify-center text-[11px] font-bold">💬</div>
+          <h3 class="font-bold text-slate-800 text-sm">카카오톡 예약 설명서</h3>
         </div>
-        <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeKakaoGuideModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
       </div>
 
-      <!-- Mode Selection (1:1 vs 1:3) -->
-      <div id="modalLessonTypeContainer" class="space-y-2">
-        <label class="block text-xs font-bold text-slate-300">강습 형태 선택 <span class="text-rose-400">*</span></label>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <label id="labelLesson1" class="border border-slate-700 rounded-xl p-3 flex flex-col cursor-pointer hover:border-blue-500 bg-slate-900/60 transition">
-            <input type="radio" name="modalLessonType" value="one_on_one" checked onchange="onModalLessonTypeChange()" class="sr-only">
-            <span class="font-bold text-white flex items-center gap-1">🎯 1:1 단독수업</span>
-            <span class="text-[11px] text-slate-400 mt-1">집중 맞춤형 레슨 (즉시 마감)</span>
-          </label>
-          <label id="labelLesson3" class="border border-slate-700 rounded-xl p-3 flex flex-col cursor-pointer hover:border-blue-500 bg-slate-900/60 transition">
-            <input type="radio" name="modalLessonType" value="group" onchange="onModalLessonTypeChange()" class="sr-only">
-            <span class="font-bold text-white flex items-center gap-1">👥 1:3 소그룹</span>
-            <span class="text-[11px] text-slate-400 mt-1">친구/동반 참여 (최대 3명)</span>
-          </label>
-        </div>
-        <!-- Group Locked Alert -->
-        <p id="modalGroupLockedNotice" class="hidden text-[11px] text-cyan-400 font-medium bg-cyan-950/60 p-2 rounded-lg border border-cyan-800/60">
-          ℹ️ 먼저 신청한 회원이 [1:3 소그룹]으로 개설한 강습입니다. 동반 참여로 자동 진행됩니다.
-        </p>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 max-h-64 overflow-y-auto whitespace-pre-line leading-relaxed font-sans" id="kakaoGuideText">
+[스포츠바우처 수중운동 실시간 예약 안내]
+
+안녕하세요! 스포츠바우처 수중운동 교실 실시간 예약 시스템 안내드립니다. 
+원하시는 날짜와 강습 시간을 간편하게 실시간으로 예약하실 수 있습니다.
+
+▶ 실시간 예약 바로가기 :
+https://myounguk.github.io/aqua/
+
+■ 강습 형태 안내
+• 🎯 1:1 맞춤 집중수업: 혼자서 집중적으로 전담 강습 진행
+• 👥 1:3 소그룹 레슨: 친구/또래와 함께 즐겁게 강습 (최대 3명)
+  * 친구와 함께 수업받으려면 친구가 신청한 시간대의 [함께 참여하기]를 누르시면 됩니다!
+
+■ 예약 방법 안내
+1. 위 링크 접속 후 [회원 등록하기] (최초 1회만 등록)
+   * 기존 등록 회원은 [기존 회원 조회] 선택
+2. 예약 날짜 선택 (1인 1일 1강습)
+3. 원하는 프로그램 및 시간 선택
+4. [1:1 단독] 또는 [1:3 소그룹] 선택 후 [예약 확정] 클릭!
+
+■ 강습 프로그램 및 시간
+• 수중(재활)운동: 오전(10:00~11:50) / 오후(14:00~15:50)
+• 스킨스쿠버: 수영장 / 바다(해양) 교육 선택 가능
+
+※ 스마트폰 웹 브라우저 메뉴에서 [홈 화면에 추가]를 누르시면 앱처럼 편리하게 이용하실 수 있습니다.
       </div>
 
-      <!-- Scuba Location Selection (Shown only for Scuba program) -->
-      <div id="modalScubaLocationContainer" class="hidden space-y-2">
-        <label class="block text-xs font-bold text-slate-300">스킨스쿠버 강습 장소 선택 <span class="text-rose-400">*</span></label>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <label id="labelLocPool" class="border border-slate-700 rounded-xl p-2.5 flex flex-col cursor-pointer hover:border-blue-500 bg-slate-900/60 transition">
-            <input type="radio" name="modalScubaLocation" value="수영장" checked class="sr-only">
-            <span class="font-bold text-white">🏊‍♂️ 잠수풀/수영장</span>
-            <span id="labelLocPoolTime" class="text-[10px] text-slate-400 mt-0.5">10:00~11:50</span>
-          </label>
-          <label id="labelLocOcean" class="border border-slate-700 rounded-xl p-2.5 flex flex-col cursor-pointer hover:border-blue-500 bg-slate-900/60 transition">
-            <input type="radio" name="modalScubaLocation" value="바다" class="sr-only">
-            <span class="font-bold text-white">🌊 바다 (해양)</span>
-            <span id="labelLocOceanTime" class="text-[10px] text-slate-400 mt-0.5">09:00~11:50</span>
-          </label>
-        </div>
-        <p id="modalScubaLocLockedNotice" class="hidden text-[11px] text-amber-400 font-medium bg-amber-950/60 p-2 rounded-lg border border-amber-800/60">
-          ℹ️ 소그룹 먼저 참여한 회원의 장소로 자동 지정됩니다.
-        </p>
-      </div>
-
-      <!-- Training Goal / Note Chips -->
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-300">수업 희망 목표 및 전달사항</label>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="setNoteChip('수중놀이')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">수중놀이</button>
-          <button type="button" onclick="setNoteChip('수중운동')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">수중운동</button>
-          <button type="button" onclick="setNoteChip('사회성발달')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">사회성발달</button>
-          <button type="button" onclick="setNoteChip('수영')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">수영</button>
-          <button type="button" onclick="setNoteChip('스킨스쿠버교육')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">스킨스쿠버교육</button>
-          <button type="button" onclick="setNoteChip('펀다이빙')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-full text-[11px]">펀다이빙</button>
-        </div>
-        <textarea id="modalNoteInput" rows="2" placeholder="기타 강사님께 전달할 특이사항이나 목표를 적어주세요." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 mt-1"></textarea>
-      </div>
-
-      <!-- Submit Action -->
-      <div class="pt-2">
-        <button id="modalSubmitBtn" onclick="submitReservation()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-500/30 transition active:scale-[0.98]">
-          예약 확정하기
+      <div class="space-y-2">
+        <button onclick="shareKakaoGuide()" class="w-full py-3 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
+          <span>🚀 카카오톡 / SNS 앱으로 바로 전송</span>
+        </button>
+        <button onclick="copyKakaoGuideText()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition text-xs flex items-center justify-center gap-1.5">
+          <span>📋 안내문 전체 복사하기</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ADMIN PIN MODAL ==================== -->
-  <div id="modalAdminPin" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-800 border border-slate-700 w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-4">
-      <div class="text-center">
-        <div class="w-12 h-12 bg-slate-700 rounded-full mx-auto flex items-center justify-center text-xl mb-2">
-          🔒
-        </div>
-        <h3 class="font-extrabold text-white text-sm">관리자 인증</h3>
-        <p class="text-[11px] text-slate-400 mt-0.5">PIN 번호를 입력해주세요.</p>
-      </div>
-      <input type="password" id="adminPinInput" maxlength="6" placeholder="PIN 번호 입력" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-center text-lg tracking-widest text-white focus:outline-none focus:border-blue-500">
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeAdminPinModal()" class="py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-bold transition">취소</button>
-        <button onclick="verifyAdminPin()" class="py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition">접속</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== KAKAO MANUAL MODAL ==================== -->
-  <div id="modalKakaoGuide" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3.5 max-h-[85vh] overflow-y-auto no-scrollbar">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-700">
-        <h3 class="font-extrabold text-white text-sm flex items-center gap-1.5">
-          <span>💬</span> 학부모 안내 문자/카톡 문구
-        </h3>
-        <button onclick="closeKakaoGuideModal()" class="text-slate-400 hover:text-white text-xs">✕</button>
-      </div>
-
-      <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-700 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap font-mono select-all" id="kakaoGuideTextContent">
-[수중운동 실시간 예약 시스템 안내]
-
-안녕하세요! 수중(재활)운동 & 스킨스쿠버 강습 실시간 예약 시스템입니다.
-스포츠바우처 이용권으로 원하시는 날짜와 시간에 편리하게 신청하실 수 있습니다.
-
-📌 실시간 예약 링크:
-https://myounguk.github.io/aqua/
-
-🔹 예약 안내
-1. 최초 1회 회원정보(학생/보호자)를 등록하시면 다음부터 간편하게 신청 가능합니다.
-2. 1:1 단독 집중수업 또는 1:3 소그룹 레슨(친구/동반 참여)을 직접 선택하실 수 있습니다.
-3. 바우처 이용 규정에 따라 1인 1일 1강습 예약이 원칙입니다.
-4. 일정 변경 시 기존 예약을 취소 후 새로 신청해주시면 됩니다.
-
-감사합니다. 즐겁고 유익한 수중수업으로 함께하겠습니다! 🌊
-      </div>
-
-      <button onclick="copyKakaoGuideText()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition shadow flex items-center justify-center gap-1.5">
-        <span>📋</span> 안내 문구 전체 복사하기
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="mt-8 py-4 border-t border-slate-800 text-center text-[11px] text-slate-500 safe-bottom">
-    <p>© 2026 수중운동센터. All rights reserved.</p>
-    <p class="text-[10px] text-slate-600 mt-0.5">스포츠강좌이용권 · 장애인스포츠강좌이용권 공식 지정</p>
+  <!-- ================= FOOTER ================= -->
+  <footer class="max-w-xl mx-auto w-full px-4 py-4 text-center text-xs text-slate-400 flex items-center justify-between border-t border-slate-200/60 mt-6">
+    <span>스포츠바우처 수중운동 센터</span>
+    <button onclick="promptAdmin()" class="text-slate-400 hover:text-slate-600 text-[11px]">관리자 모드</button>
   </footer>
 
-  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <!-- ================= JAVASCRIPT ================= -->
   <script>
-    /* --- 1. FIREBASE INITIALIZATION --- */
+    // 1. Firebase 설정
     const firebaseConfig = {
       apiKey: "AIzaSyAYUPD866jEhz00UqFN7qdiWW1uo-fsCyQ",
       authDomain: "aqua-reservation.firebaseapp.com",
@@ -553,105 +683,84 @@ https://myounguk.github.io/aqua/
     }
     const db = firebase.firestore();
 
-    /* --- 2. GLOBAL STATE --- */
-    let currentUser = null; // { id, studentName, age, guardianName, guardianPhone, emergencyPhone, voucherType }
-    let selectedDate = "";  // YYYY-MM-DD
-    let reservationListener = null; // Firestore real-time listener for current selected date
-    let blockedDatesListener = null;
-    let blockedDatesMap = {}; // 'YYYY-MM-DD' => reason
-    let currentSelectedSlot = null; // for modal submission
-
-    // 4 Defined Programs
+    // 2. 프로그램 데이터 정의
     const PROGRAMS = [
-      {
-        id: "p1",
-        category: "재활/오전",
-        title: "수중(재활)운동 - 오전",
-        defaultTime: "10:00 ~ 11:50",
-        isScuba: false
-      },
-      {
-        id: "p2",
-        category: "재활/오후",
-        title: "수중(재활)운동 - 오후",
-        defaultTime: "14:00 ~ 15:50",
-        isScuba: false
-      },
-      {
-        id: "p3",
-        category: "스킨스쿠버/오전",
-        title: "수중운동(스킨스쿠버 해양) - 오전",
-        defaultTime: "수영장 10:00~11:50 / 바다 09:00~11:50",
-        isScuba: true,
-        times: { "수영장": "10:00~11:50", "바다": "09:00~11:50" }
-      },
-      {
-        id: "p4",
-        category: "스킨스쿠버/오후",
-        title: "수중운동(스킨스쿠버 해양) - 오후",
-        defaultTime: "수영장 14:00~15:50 / 바다 13:00~15:50",
-        isScuba: true,
-        times: { "수영장": "14:00~15:50", "바다": "13:00~15:50" }
-      }
+      { id: "p1", name: "수중(재활)운동 - 오전", tag: "재활/오전", hasLocationOption: false, defaultTime: "10:00 ~ 11:50" },
+      { id: "p2", name: "수중(재활)운동 - 오후", tag: "재활/오후", hasLocationOption: false, defaultTime: "14:00 ~ 15:50" },
+      { id: "p3", name: "수중운동(스킨스쿠버 해양) - 오전", tag: "스킨스쿠버/오전", hasLocationOption: true, times: { "수영장": "10:00 ~ 11:50", "바다(해양)": "09:00 ~ 11:50" } },
+      { id: "p4", name: "수중운동(스킨스쿠버 해양) - 오후", tag: "스킨스쿠버/오후", hasLocationOption: true, times: { "수영장": "14:00 ~ 15:50", "바다(해양)": "13:00 ~ 15:50" } }
     ];
 
-    /* --- 3. ON DOM READY --- */
-    window.addEventListener("DOMContentLoaded", () => {
-      // Setup initial date to tomorrow or today
+    // 3. 상태 관리 변수 및 실시간 리스너 구독 핸들
+    let currentUser = null;
+    let selectedProgramId = null;
+    let selectedLessonType = "one_on_one"; // "one_on_one" | "group"
+    let selectedScubaLocation = "수영장";
+    let selectedNoteTag = "";
+    let reservationsForSelectedDate = [];
+    let blockedDatesMap = {};
+    let blockMode = 'single';
+    let selectedWeekdays = [0, 1, 2, 3, 4, 5, 6];
+    const ADMIN_PIN = "1234";
+
+    // 🌟 실시간 리스너 변수 (기기간 즉각 동기화 핵심)
+    let unsubscribeDateReservations = null;
+    let unsubscribeMyReservations = null;
+    let unsubscribeAdminReservations = null;
+    let unsubscribeBlockedDates = null;
+
+    // 4. 초기화 및 진입점
+    document.addEventListener("DOMContentLoaded", async () => {
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
-      selectedDate = `${yyyy}-${mm}-${dd}`;
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      
+      const dateEl = document.getElementById("selectedDate");
+      if (dateEl) dateEl.value = todayStr;
+      
+      const adminMonthEl = document.getElementById("adminFilterMonth");
+      if (adminMonthEl) adminMonthEl.value = `${yyyy}-${mm}`;
 
-      const dateInput = document.getElementById("bookingDateInput");
-      if (dateInput) {
-        dateInput.value = selectedDate;
-        dateInput.min = selectedDate;
-      }
+      const singleDateEl = document.getElementById("blockDateSingle");
+      if (singleDateEl) singleDateEl.value = todayStr;
 
-      // Check stored user session
-      const stored = localStorage.getItem("aqua_current_user");
-      if (stored) {
+      const startDateEl = document.getElementById("blockDateStart");
+      if (startDateEl) startDateEl.value = todayStr;
+
+      const endDateEl = document.getElementById("blockDateEnd");
+      if (endDateEl) endDateEl.value = todayStr;
+
+      initBlockedDatesListener();
+
+      const saved = localStorage.getItem("aqua_user");
+      if (saved) {
         try {
-          currentUser = JSON.parse(stored);
-          updateHeaderUserUI();
+          currentUser = JSON.parse(saved);
+          updateHeaderUI();
           showView("viewBooking");
+          onDateChange();
         } catch (e) {
-          localStorage.removeItem("aqua_current_user");
+          localStorage.removeItem("aqua_user");
           showView("viewIntro");
         }
       } else {
         showView("viewIntro");
       }
-
-      // Start listening to blocked dates globally
-      listenToBlockedDates();
     });
 
-    /* --- 4. NAVIGATION / VIEW SWITCHER --- */
+    // 5. 뷰 전환 유틸리티
     function showView(viewId) {
       const views = ["viewIntro", "viewRegister", "viewLogin", "viewProfileEdit", "viewBooking", "viewAdmin"];
       views.forEach(v => {
         const el = document.getElementById(v);
-        if (el) el.classList.add("hidden");
+        if (el) el.style.display = (v === viewId) ? "block" : "none";
       });
-
-      const target = document.getElementById(viewId);
-      if (target) target.classList.remove("hidden");
-
-      if (viewId === "viewBooking") {
-        updateBookingCardUI();
-        onDateChange();
-      } else if (viewId === "viewAdmin") {
-        document.getElementById("adminFilterDate").value = selectedDate;
-        loadAdminReservations();
-        loadAdminMembers();
-        loadAdminHolidays();
-      }
+      window.scrollTo(0, 0);
     }
 
-    function goToHome() {
+    function goHome() {
       if (currentUser) {
         showView("viewBooking");
       } else {
@@ -659,32 +768,290 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    /* --- 5. NAME MASKING UTILITY --- */
-    function maskStudentName(name) {
-      if (!name) return "회원";
-      name = name.trim();
-      if (name.length <= 1) return name;
-      if (name.length === 2) return name[0] + "*";
-      return name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
+    function updateHeaderUI() {
+      const infoEl = document.getElementById("headerUserInfo");
+      if (!infoEl) return;
+      if (currentUser) {
+        infoEl.innerHTML = `
+          <button onclick="openProfileEdit()" class="bg-blue-700/80 hover:bg-blue-700 px-3 py-1 rounded-full text-white font-semibold flex items-center gap-1 transition">
+            <span>${currentUser.studentName} 님</span>
+            <span class="text-[10px] opacity-75">✏️</span>
+          </button>
+        `;
+      } else {
+        infoEl.innerHTML = "";
+      }
     }
 
-    /* --- 6. USER REGISTRATION & LOGIN & PROFILE --- */
+    // 6. 전화번호 자동 하이픈
+    function formatPhoneInput(input) {
+      let num = input.value.replace(/[^0-9]/g, '');
+      if (num.length > 11) num = num.slice(0, 11);
+      if (num.length >= 11) {
+        input.value = num.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+      } else if (num.length >= 7) {
+        input.value = num.replace(/(\d{3})(\d{3,4})(\d+)/, '$1-$2-$3');
+      } else if (num.length >= 4) {
+        input.value = num.replace(/(\d{3})(\d+)/, '$1-$2');
+      } else {
+        input.value = num;
+      }
+    }
+
+    function ensurePhoneFormat(phoneStr) {
+      if (!phoneStr) return "";
+      const num = phoneStr.replace(/[^0-9]/g, '');
+      if (num.length === 11) return num.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+      if (num.length === 10) return num.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+      return phoneStr;
+    }
+
+    // 7. 휴무일 실시간 리스너 및 사유 칩 로직
+    function initBlockedDatesListener() {
+      if (unsubscribeBlockedDates) unsubscribeBlockedDates();
+      unsubscribeBlockedDates = db.collection("blocked_dates").onSnapshot(snap => {
+        blockedDatesMap = {};
+        snap.forEach(doc => {
+          const d = doc.data();
+          blockedDatesMap[d.date || doc.id] = d.reason || "센터 휴무";
+        });
+        const bookView = document.getElementById("viewBooking");
+        if (bookView && bookView.style.display !== "none") {
+          onDateChange();
+        }
+      }, err => console.error("휴무일 실시간 구독 오류:", err));
+    }
+
+    function switchBlockMode(mode) {
+      blockMode = mode;
+      const singleBox = document.getElementById("blockModeSingleBox");
+      const rangeBox = document.getElementById("blockModeRangeBox");
+      const btnSingle = document.getElementById("btnModeSingle");
+      const btnRange = document.getElementById("btnModeRange");
+
+      if (mode === 'single') {
+        singleBox.classList.remove("hidden");
+        rangeBox.classList.add("hidden");
+        btnSingle.className = "py-2 rounded-xl bg-blue-600 text-white font-bold transition text-center shadow-sm";
+        btnRange.className = "py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold transition text-center";
+      } else {
+        singleBox.classList.add("hidden");
+        rangeBox.classList.remove("hidden");
+        btnRange.className = "py-2 rounded-xl bg-blue-600 text-white font-bold transition text-center shadow-sm";
+        btnSingle.className = "py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold transition text-center";
+      }
+    }
+
+    function selectBlockReason(reason) {
+      const input = document.getElementById("blockReasonInput");
+      const chips = document.querySelectorAll(".block-reason-chip");
+
+      chips.forEach(c => {
+        if (c.getAttribute("data-reason") === reason) {
+          c.classList.add("active");
+        } else {
+          c.classList.remove("active");
+        }
+      });
+
+      if (input) {
+        if (reason === "기타") {
+          input.value = "";
+          input.placeholder = "직접 휴무 사유를 작성해주세요.";
+          input.focus();
+        } else {
+          input.value = reason;
+        }
+      }
+    }
+
+    function toggleWeekdayChip(dayNum) {
+      const idx = selectedWeekdays.indexOf(dayNum);
+      const btn = document.getElementById(`wdBtn_${dayNum}`);
+      if (idx > -1) {
+        selectedWeekdays.splice(idx, 1);
+        if (btn) btn.classList.remove("active");
+      } else {
+        selectedWeekdays.push(dayNum);
+        if (btn) btn.classList.add("active");
+      }
+    }
+
+    function setWeekdayPreset(preset) {
+      for (let i = 0; i <= 6; i++) {
+        const btn = document.getElementById(`wdBtn_${i}`);
+        if (btn) btn.classList.remove("active");
+      }
+      if (preset === 'weekdays') {
+        selectedWeekdays = [1, 2, 3, 4, 5];
+      } else if (preset === 'weekend') {
+        selectedWeekdays = [0, 6];
+      } else if (preset === 'all') {
+        selectedWeekdays = [0, 1, 2, 3, 4, 5, 6];
+      }
+      selectedWeekdays.forEach(d => {
+        const btn = document.getElementById(`wdBtn_${d}`);
+        if (btn) btn.classList.add("active");
+      });
+    }
+
+    async function handleAddBlockedDate(e) {
+      e.preventDefault();
+      const reasonVal = document.getElementById("blockReasonInput").value.trim() || "대학강의";
+      let targetDates = [];
+
+      if (blockMode === 'single') {
+        const singleDate = document.getElementById("blockDateSingle").value;
+        if (!singleDate) {
+          alert("차단할 날짜를 선택해주세요.");
+          return;
+        }
+        targetDates.push(singleDate);
+      } else {
+        const startDate = document.getElementById("blockDateStart").value;
+        const endDate = document.getElementById("blockDateEnd").value;
+
+        if (!startDate || !endDate) {
+          alert("시작일과 종료일을 모두 입력해주세요.");
+          return;
+        }
+        if (startDate > endDate) {
+          alert("종료일은 시작일보다 이전일 수 없습니다.");
+          return;
+        }
+        if (selectedWeekdays.length === 0) {
+          alert("적용할 요일을 최소 1개 이상 선택해주세요.");
+          return;
+        }
+
+        let cur = new Date(startDate + 'T00:00:00');
+        const endDt = new Date(endDate + 'T00:00:00');
+
+        while (cur <= endDt) {
+          const day = cur.getDay();
+          if (selectedWeekdays.includes(day)) {
+            const y = cur.getFullYear();
+            const m = String(cur.getMonth() + 1).padStart(2, '0');
+            const d = String(cur.getDate()).padStart(2, '0');
+            targetDates.push(`${y}-${m}-${d}`);
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+
+        if (targetDates.length === 0) {
+          alert("선택하신 기간 내에 지정된 요일에 해당하는 날짜가 없습니다.");
+          return;
+        }
+
+        if (!confirm(`총 ${targetDates.length}개의 날짜를 [${reasonVal}] 사유로 일괄 예약 차단하시겠습니까?`)) {
+          return;
+        }
+      }
+
+      try {
+        const batch = db.batch();
+        targetDates.forEach(dateStr => {
+          const ref = db.collection("blocked_dates").doc(dateStr);
+          batch.set(ref, {
+            date: dateStr,
+            reason: reasonVal,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+
+        await batch.commit();
+        alert(`총 ${targetDates.length}개 날짜가 성공적으로 예약 불가일로 지정되었습니다.`);
+        renderBlockedDatesTable();
+      } catch (err) {
+        alert("휴무일 등록 실패: " + err.message);
+      }
+    }
+
+    async function removeBlockedDate(dateVal) {
+      if (!confirm(`[${dateVal}] 휴무 설정을 해제하고 예약을 다시 활성화하시겠습니까?`)) return;
+
+      try {
+        await db.collection("blocked_dates").doc(dateVal).delete();
+        alert("차단이 해제되었습니다.");
+        renderBlockedDatesTable();
+      } catch (err) {
+        alert("해제 실패: " + err.message);
+      }
+    }
+
+    async function resetAllBlockedDates() {
+      if (!confirm("⚠️ 등록된 모든 휴무일 데이터를 전부 삭제하고 모든 날짜를 예약 가능 상태로 변경하시겠습니까?")) return;
+      try {
+        const snap = await db.collection("blocked_dates").get();
+        const batch = db.batch();
+        snap.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        alert("모든 휴무일 데이터가 초기화되었습니다.");
+        renderBlockedDatesTable();
+      } catch (err) {
+        alert("휴무일 초기화 실패: " + err.message);
+      }
+    }
+
+    async function renderBlockedDatesTable() {
+      const tbody = document.getElementById("adminBlockedDatesTableBody");
+      const badge = document.getElementById("blockedCountBadge");
+      if (!tbody) return;
+
+      try {
+        const snap = await db.collection("blocked_dates").get();
+        let list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        list.sort((a, b) => (a.date || a.id).localeCompare(b.date || b.id));
+
+        if (badge) badge.innerText = `${list.length}건`;
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-slate-400">등록된 휴무일/마감일이 없습니다.</td></tr>`;
+          return;
+        }
+
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+
+        tbody.innerHTML = list.map(item => {
+          const dStr = item.date || item.id;
+          const dt = new Date(dStr + 'T00:00:00');
+          const dayName = isNaN(dt.getDay()) ? '' : ` (${days[dt.getDay()]})`;
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="p-3 text-center font-bold text-rose-600 whitespace-nowrap">${dStr}${dayName}</td>
+              <td class="p-3 text-left font-medium text-slate-700 whitespace-nowrap">${item.reason || '센터 휴무'}</td>
+              <td class="p-3 text-center whitespace-nowrap">
+                <button onclick="removeBlockedDate('${dStr}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-slate-200">
+                  해제
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // 8. 회원 등록
     async function handleRegister(e) {
       e.preventDefault();
       const studentName = document.getElementById("regStudentName").value.trim();
       const age = parseInt(document.getElementById("regAge").value, 10);
       const guardianName = document.getElementById("regGuardianName").value.trim();
-      const guardianPhone = document.getElementById("regGuardianPhone").value.trim();
-      const emergencyPhone = document.getElementById("regEmergencyPhone").value.trim();
-      const voucherType = document.getElementById("regVoucherType").value;
+      const guardianPhone = ensurePhoneFormat(document.getElementById("regGuardianPhone").value.trim());
+      const emergencyPhone = ensurePhoneFormat(document.getElementById("regEmergencyPhone").value.trim());
+      const voucherType = document.querySelector('input[name="regVoucherType"]:checked').value;
 
-      if (!studentName || !guardianPhone || isNaN(age)) {
-        alert("필수 입력 항목을 정확히 입력해주세요.");
+      if (!studentName || !guardianName || !guardianPhone || isNaN(age)) {
+        alert("필수 항목을 모두 올바르게 입력해주세요.");
         return;
       }
 
       try {
-        const memberData = {
+        const docRef = await db.collection("members").add({
           studentName,
           age,
           guardianName,
@@ -692,498 +1059,574 @@ https://myounguk.github.io/aqua/
           emergencyPhone,
           voucherType,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        currentUser = {
+          id: docRef.id,
+          studentName,
+          age,
+          guardianName,
+          guardianPhone,
+          emergencyPhone,
+          voucherType
         };
 
-        const docRef = await db.collection("members").add(memberData);
-        currentUser = { id: docRef.id, ...memberData };
-        localStorage.setItem("aqua_current_user", JSON.stringify(currentUser));
-
-        alert(`환영합니다, ${studentName} 회원님!\n예약 화면으로 이동합니다.`);
-        updateHeaderUserUI();
+        localStorage.setItem("aqua_user", JSON.stringify(currentUser));
+        updateHeaderUI();
+        updateBookingProfileCard();
         showView("viewBooking");
+        onDateChange();
+        alert(`${studentName} 회원님 등록이 완료되었습니다!`);
       } catch (err) {
-        console.error("회원등록 오류:", err);
-        alert("회원 등록 중 오류가 발생했습니다. 다시 시도해주세요.");
+        console.error(err);
+        alert("회원 등록 중 오류가 발생했습니다: " + err.message);
       }
     }
 
+    // 9. 회원 조회 (로그인)
     async function handleLogin(e) {
       e.preventDefault();
+      const studentName = document.getElementById("loginStudentName").value.trim();
       const phoneInput = document.getElementById("loginPhone").value.replace(/[^0-9]/g, '');
-      const nameInput = document.getElementById("loginStudentName").value.trim();
 
-      if (!phoneInput || !nameInput) {
-        alert("연락처와 학생 이름을 모두 입력해주세요.");
+      if (!studentName || !phoneInput) {
+        alert("학생 이름과 연락처를 입력해주세요.");
         return;
       }
 
       try {
-        const snap = await db.collection("members").get();
-        let found = null;
+        const snap = await db.collection("members").where("studentName", "==", studentName).get();
+        if (snap.empty) {
+          alert("일치하는 회원 정보를 찾을 수 없습니다. 신규 회원 등록을 진행해주세요.");
+          return;
+        }
+
+        let matched = null;
         snap.forEach(doc => {
           const data = doc.data();
-          const cleanPhone = (data.guardianPhone || "").replace(/[^0-9]/g, '');
-          if (cleanPhone === phoneInput && (data.studentName || "").trim() === nameInput) {
-            found = { id: doc.id, ...data };
+          const cleanG = (data.guardianPhone || "").replace(/[^0-9]/g, '');
+          const cleanE = (data.emergencyPhone || "").replace(/[^0-9]/g, '');
+          if (cleanG.endsWith(phoneInput) || cleanE.endsWith(phoneInput)) {
+            matched = { id: doc.id, ...data };
           }
         });
 
-        if (found) {
-          currentUser = found;
-          localStorage.setItem("aqua_current_user", JSON.stringify(currentUser));
-          alert(`확인되었습니다. ${currentUser.studentName} 회원님 반갑습니다!`);
-          updateHeaderUserUI();
-          showView("viewBooking");
-        } else {
-          alert("일치하는 회원 정보를 찾을 수 없습니다.\n신규 회원 등록을 진행해주세요.");
+        if (!matched) {
+          alert("연락처 정보가 일치하지 않습니다.");
+          return;
         }
+
+        currentUser = matched;
+        localStorage.setItem("aqua_user", JSON.stringify(currentUser));
+        updateHeaderUI();
+        updateBookingProfileCard();
+        showView("viewBooking");
+        onDateChange();
       } catch (err) {
-        console.error("로그인 오류:", err);
-        alert("로그인 확인 중 오류가 발생했습니다.");
+        console.error(err);
+        alert("조회 중 오류가 발생했습니다: " + err.message);
       }
     }
 
-    function openProfileModal() {
-      if (!currentUser) {
-        showView("viewLogin");
-        return;
-      }
+    // 10. 프로필 카드 업데이트
+    function updateBookingProfileCard() {
+      if (!currentUser) return;
+      document.getElementById("cardStudentName").innerText = currentUser.studentName || "";
+      document.getElementById("cardAge").innerText = `만 ${currentUser.age || 0}세`;
+      document.getElementById("cardGuardianName").innerText = currentUser.guardianName || "";
+      document.getElementById("cardGuardianPhone").innerText = currentUser.guardianPhone || "";
+      document.getElementById("cardVoucherBadge").innerText = currentUser.voucherType || "장애인스포츠강좌이용권";
+    }
+
+    // 11. 프로필 수정
+    function openProfileEdit() {
+      if (!currentUser) return;
       document.getElementById("editStudentName").value = currentUser.studentName || "";
       document.getElementById("editAge").value = currentUser.age || "";
       document.getElementById("editGuardianName").value = currentUser.guardianName || "";
       document.getElementById("editGuardianPhone").value = currentUser.guardianPhone || "";
       document.getElementById("editEmergencyPhone").value = currentUser.emergencyPhone || "";
-      document.getElementById("editVoucherType").value = currentUser.voucherType || "장애인스포츠강좌이용권";
+
+      if (currentUser.voucherType === "스포츠강좌이용권") {
+        document.getElementById("editVoucherType_normal").checked = true;
+      } else {
+        document.getElementById("editVoucherType_disabled").checked = true;
+      }
+
       showView("viewProfileEdit");
     }
 
-    async function handleProfileUpdate(e) {
+    async function handleUpdateProfile(e) {
       e.preventDefault();
       if (!currentUser || !currentUser.id) return;
 
-      const updated = {
-        studentName: document.getElementById("editStudentName").value.trim(),
-        age: parseInt(document.getElementById("editAge").value, 10),
-        guardianName: document.getElementById("editGuardianName").value.trim(),
-        guardianPhone: document.getElementById("editGuardianPhone").value.trim(),
-        emergencyPhone: document.getElementById("editEmergencyPhone").value.trim(),
-        voucherType: document.getElementById("editVoucherType").value
-      };
+      const age = parseInt(document.getElementById("editAge").value, 10);
+      const guardianName = document.getElementById("editGuardianName").value.trim();
+      const guardianPhone = ensurePhoneFormat(document.getElementById("editGuardianPhone").value.trim());
+      const emergencyPhone = ensurePhoneFormat(document.getElementById("editEmergencyPhone").value.trim());
+      const voucherType = document.querySelector('input[name="editVoucherType"]:checked').value;
 
       try {
-        await db.collection("members").doc(currentUser.id).update(updated);
-        currentUser = { ...currentUser, ...updated };
-        localStorage.setItem("aqua_current_user", JSON.stringify(currentUser));
-        alert("회원 정보가 성공적으로 수정되었습니다.");
-        updateHeaderUserUI();
+        await db.collection("members").doc(currentUser.id).update({
+          age,
+          guardianName,
+          guardianPhone,
+          emergencyPhone,
+          voucherType
+        });
+
+        currentUser.age = age;
+        currentUser.guardianName = guardianName;
+        currentUser.guardianPhone = guardianPhone;
+        currentUser.emergencyPhone = emergencyPhone;
+        currentUser.voucherType = voucherType;
+
+        localStorage.setItem("aqua_user", JSON.stringify(currentUser));
+        updateHeaderUI();
+        updateBookingProfileCard();
+        alert("회원 정보가 수정되었습니다.");
         showView("viewBooking");
       } catch (err) {
-        console.error("정보 수정 오류:", err);
-        alert("수정 중 오류가 발생했습니다.");
+        console.error(err);
+        alert("수정 실패: " + err.message);
       }
     }
 
-    function handleLogout() {
-      if (confirm("로그아웃 하시겠습니까?")) {
+    async function handleDeleteProfile() {
+      if (!currentUser || !currentUser.id) return;
+      if (!confirm(`정말로 '${currentUser.studentName}' 회원의 프로필을 완전히 삭제하시겠습니까?`)) return;
+
+      try {
+        await db.collection("members").doc(currentUser.id).delete();
+        localStorage.removeItem("aqua_user");
         currentUser = null;
-        localStorage.removeItem("aqua_current_user");
-        if (reservationListener) {
-          reservationListener();
-          reservationListener = null;
-        }
-        updateHeaderUserUI();
+        updateHeaderUI();
+        alert("회원 정보가 삭제되었습니다.");
         showView("viewIntro");
+      } catch (err) {
+        console.error(err);
+        alert("삭제 중 오류가 발생했습니다: " + err.message);
       }
     }
 
-    function updateHeaderUserUI() {
-      const btn = document.getElementById("headerUserBtn");
-      const nameSpan = document.getElementById("headerUserName");
-      if (currentUser) {
-        btn.classList.remove("hidden");
-        btn.classList.add("flex");
-        nameSpan.textContent = `${currentUser.studentName} 님`;
-      } else {
-        btn.classList.add("hidden");
-        btn.classList.remove("flex");
-      }
-    }
-
-    function updateBookingCardUI() {
-      if (!currentUser) return;
-      document.getElementById("cardStudentName").textContent = currentUser.studentName;
-      document.getElementById("cardAge").textContent = `만 ${currentUser.age}세`;
-      document.getElementById("cardGuardianInfo").textContent = `보호자: ${currentUser.guardianName} (${currentUser.guardianPhone})`;
-      document.getElementById("cardVoucherType").textContent = currentUser.voucherType || "바우처 이용 회원";
-    }
-
-    /* --- 7. REAL-TIME RESERVATION SYNC & RENDERING --- */
-    function listenToBlockedDates() {
-      if (blockedDatesListener) blockedDatesListener();
-      blockedDatesListener = db.collection("blocked_dates").onSnapshot(snapshot => {
-        blockedDatesMap = {};
-        snapshot.forEach(doc => {
-          blockedDatesMap[doc.id] = doc.data().reason || "강습 휴무일";
-        });
-        // re-render if booking view is open
-        if (selectedDate && !document.getElementById("viewBooking").classList.contains("hidden")) {
-          onDateChange();
-        }
-      });
-    }
-
+    // 12. 🌟 날짜 변경 및 기기간 실시간 자동 동기화 (핵심 개선)
     function onDateChange() {
-      const dateInput = document.getElementById("bookingDateInput");
-      selectedDate = dateInput.value;
-      if (!selectedDate) return;
+      const dateVal = document.getElementById("selectedDate").value;
+      if (!dateVal) return;
 
-      // Update badge
-      const dt = new Date(selectedDate + "T00:00:00");
-      const days = ["일", "월", "화", "수", "목", "금", "토"];
-      const dayName = days[dt.getDay()];
-      document.getElementById("selectedDateBadge").textContent = `${selectedDate} (${dayName})`;
+      const d = new Date(dateVal + 'T00:00:00');
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const weekStr = days[d.getDay()];
+      document.getElementById("dateWeekInfo").innerText = `${dateVal.replace(/-/g, '.')} (${weekStr})`;
 
-      // Check Holiday
-      const isBlocked = blockedDatesMap[selectedDate];
-      const holidayBanner = document.getElementById("holidayNotice");
-      const holidayReason = document.getElementById("holidayReasonText");
+      const isBlocked = blockedDatesMap.hasOwnProperty(dateVal);
+      const alertBox = document.getElementById("blockedDateAlertBox");
+      const progSec = document.getElementById("programSectionWrapper");
+      const noteSec = document.getElementById("noteSectionWrapper");
+      const btnSubmit = document.getElementById("btnSubmitReservation");
+
       if (isBlocked) {
-        holidayBanner.classList.remove("hidden");
-        holidayReason.textContent = `⛔ [휴무 안내] ${isBlocked}`;
+        const reason = blockedDatesMap[dateVal];
+        alertBox.classList.remove("hidden");
+        document.getElementById("blockedDateAlertReason").innerHTML = `선택하신 날짜는 <b>[${reason}]</b> 사유로 인해 강습 예약이 불가합니다.<br/>다른 날짜를 선택해주시기 바랍니다.`;
+        
+        progSec.classList.add("hidden");
+        noteSec.classList.add("hidden");
+        btnSubmit.classList.add("hidden");
+        selectedProgramId = null;
+
+        if (unsubscribeDateReservations) {
+          unsubscribeDateReservations();
+          unsubscribeDateReservations = null;
+        }
+        loadMyReservations();
+        return;
       } else {
-        holidayBanner.classList.add("hidden");
+        alertBox.classList.add("hidden");
+        progSec.classList.remove("hidden");
+        noteSec.classList.remove("hidden");
+        btnSubmit.classList.remove("hidden");
       }
 
-      // ATTACH REAL-TIME FIRESTORE LISTENER FOR THE SELECTED DATE
-      if (reservationListener) {
-        reservationListener(); // Unsubscribe previous listener
-        reservationListener = null;
+      // 이전 날짜 실시간 리스너 해제 후 새 날짜 실시간 구독(onSnapshot) 연결
+      if (unsubscribeDateReservations) {
+        unsubscribeDateReservations();
+        unsubscribeDateReservations = null;
       }
 
-      const container = document.getElementById("slotsContainer");
-      container.innerHTML = `
-        <div class="text-center py-6 text-xs text-slate-400 animate-pulse">
-          실시간 강습 현황을 동기화하고 있습니다...
-        </div>
-      `;
-
-      reservationListener = db.collection("reservations")
-        .where("date", "==", selectedDate)
-        .onSnapshot(snapshot => {
-          const reservations = [];
-          snapshot.forEach(doc => {
-            reservations.push({ id: doc.id, ...doc.data() });
+      // 🚀 다른 폰에서 예약/취소 시 화면 새로고침 없이 즉시 반응
+      unsubscribeDateReservations = db.collection("reservations")
+        .where("date", "==", dateVal)
+        .onSnapshot(snap => {
+          reservationsForSelectedDate = [];
+          snap.forEach(doc => {
+            reservationsForSelectedDate.push({ id: doc.id, ...doc.data() });
           });
-          renderBookingSlots(selectedDate, reservations, isBlocked);
+          renderProgramSlots();
         }, err => {
           console.error("실시간 예약 동기화 오류:", err);
-          container.innerHTML = `<div class="text-rose-400 text-xs text-center py-4">실시간 동기화 오류가 발생했습니다.</div>`;
         });
+
+      loadMyReservations();
     }
 
-    function renderBookingSlots(dateStr, reservations, isBlocked) {
-      const container = document.getElementById("slotsContainer");
+    // 13. 🌟 프로그램 슬롯 렌더링 (누가 들어와 있는지 실명 즉시 노출 및 1일 1강습 제약)
+    function renderProgramSlots() {
+      const container = document.getElementById("programSlotsContainer");
+      const todayNotice = document.getElementById("alreadyBookedTodayNotice");
+      const btnSubmit = document.getElementById("btnSubmitReservation");
+      if (!container) return;
       container.innerHTML = "";
 
-      // 1-Day 1-Class Check for current user
-      let myDayBooking = null;
-      if (currentUser) {
-        myDayBooking = reservations.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
-      }
+      // 현재 로그인 회원이 오늘 이미 예약한 내역 확인
+      const myBookingOnDate = currentUser 
+        ? reservationsForSelectedDate.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName)
+        : null;
 
-      const dayLimitNotice = document.getElementById("dayLimitNotice");
-      const dayLimitText = document.getElementById("dayLimitText");
-      if (myDayBooking) {
-        dayLimitNotice.classList.remove("hidden");
-        dayLimitText.textContent = `[${currentUser.studentName}]님은 오늘 [${myDayBooking.programName}] 강습에 예약되어 있습니다.`;
+      if (myBookingOnDate) {
+        if (todayNotice) todayNotice.classList.remove("hidden");
+        if (btnSubmit) btnSubmit.classList.add("hidden");
       } else {
-        dayLimitNotice.classList.add("hidden");
+        if (todayNotice) todayNotice.classList.add("hidden");
+        if (btnSubmit) btnSubmit.classList.remove("hidden");
       }
 
       PROGRAMS.forEach(prog => {
-        // Find all reservations for this program slot
-        const slotBookings = reservations.filter(r => r.programId === prog.id);
+        const slotBookings = reservationsForSelectedDate.filter(r => r.programId === prog.id);
         const count = slotBookings.length;
-        const isOneOnOne = slotBookings.some(r => r.lessonType === "one_on_one");
-        const isGroup = slotBookings.some(r => r.lessonType === "group");
-        const isFull = isOneOnOne || count >= 3;
+        const isMyBookingThisSlot = myBookingOnDate && (myBookingOnDate.programId === prog.id);
+        const isSelected = (selectedProgramId === prog.id);
 
-        // Check if current user is in this slot
-        const mySlotBooking = currentUser ? slotBookings.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName) : null;
-
-        // Determine Status Badge & State
-        let badgeHtml = "";
-        let cardBg = "bg-slate-900/90 border-slate-700/80";
-        let isClickable = true;
-        let actionBtnHtml = "";
-
-        if (isBlocked) {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800 text-[11px] font-bold shrink-0">휴무</span>`;
-          isClickable = false;
-        } else if (mySlotBooking) {
-          // My Reservation
-          cardBg = "bg-blue-950/40 border-blue-500 shadow-md shadow-blue-500/10";
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs shrink-0 flex items-center gap-1">⭐ 내 예약 [${isOneOnOne ? '1:1 단독' : '1:3 소그룹 (' + count + '/3)'}]</span>`;
-          actionBtnHtml = `
-            <button onclick="cancelMyReservation('${mySlotBooking.id}', event)" class="px-2.5 py-1 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-lg border border-rose-500 transition shadow">
-              예약 취소
-            </button>
-          `;
-          isClickable = false;
-        } else if (isOneOnOne) {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 text-xs font-semibold shrink-0">🔒 1:1 마감</span>`;
-          isClickable = false;
-        } else if (isFull) {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-rose-400 border border-slate-700 text-xs font-semibold shrink-0">🔒 정원 마감 (3/3)</span>`;
-          isClickable = false;
-        } else if (isGroup && count > 0) {
-          // Group in progress (1/3 or 2/3)
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700 text-xs font-extrabold shrink-0 animate-pulse">👥 1:3 소그룹 (${count}/3)</span>`;
-        } else {
-          // Empty slot (0/3)
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700/80 text-xs font-extrabold shrink-0">🟢 예약가능 (1:1/1:3)</span>`;
+        let isGroup = false;
+        let isOneOnOne = false;
+        if (count > 0) {
+          isGroup = (slotBookings[0].lessonType === 'group');
+          isOneOnOne = !isGroup;
         }
 
-        // Participant Masked Names UI (Directly fulfills user request)
-        let participantsHtml = "";
-        if (slotBookings.length > 0) {
-          const namesChips = slotBookings.map(b => {
-            const isMe = currentUser && (b.memberId === currentUser.id || b.studentName === currentUser.studentName);
-            const masked = maskStudentName(b.studentName);
-            if (isMe) {
-              return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[11px] shadow-sm">⭐ ${masked}(나)</span>`;
-            } else {
-              return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-700/90 text-slate-200 font-semibold text-[11px] border border-slate-600">${masked}</span>`;
-            }
-          }).join(" ");
-
-          let locInfo = "";
-          if (prog.isScuba && slotBookings[0].location) {
-            locInfo = `<span class="text-[11px] text-amber-400 font-semibold ml-auto">📍 장소: ${slotBookings[0].location}</span>`;
+        let timeText = prog.defaultTime;
+        if (prog.hasLocationOption) {
+          timeText = `수영장 10:00~11:50 / 바다 09:00~11:50`;
+          if (prog.id === 'p4') {
+            timeText = `수영장 14:00~15:50 / 바다 13:00~15:50`;
           }
+        }
 
-          participantsHtml = `
-            <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="text-slate-400 font-medium text-[11px] shrink-0">👥 참여회원:</span>
-              ${namesChips}
-              ${locInfo}
+        // 상태 배지 및 예약자 이름 표시 영역
+        let statusBadge = '';
+        let membersDetailHtml = '';
+        let isClickable = true;
+
+        if (isMyBookingThisSlot) {
+          const typeStr = myBookingOnDate.lessonType === 'group' ? `1:3 소그룹 (${count}/3)` : '1:1 단독';
+          statusBadge = `
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg whitespace-nowrap">⭐ 내 예약 [${typeStr}]</span>
+              <button onclick="event.stopPropagation(); cancelReservation('${myBookingOnDate.id}', '${myBookingOnDate.date}', '${myBookingOnDate.programName}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-[11px] whitespace-nowrap transition">
+                예약 취소
+              </button>
             </div>
           `;
+          isClickable = false;
+
+          // 내가 예약한 슬롯에 참여자 실명 명확히 노출
+          const allNames = slotBookings.map(b => (b.memberId === currentUser.id ? `${b.studentName}(나)` : b.studentName)).join(', ');
+          membersDetailHtml = `
+            <div class="mt-2 p-2 bg-blue-100/70 border border-blue-200 rounded-xl text-[11px] text-blue-900 flex items-center justify-between">
+              <span>👤 예약 회원: <b class="text-blue-950">${allNames}</b></span>
+              <span class="text-blue-700 font-bold">${isGroup ? `소그룹 (${count}/3명)` : '1:1 맞춤수업'}</span>
+            </div>
+          `;
+
+        } else if (count === 0) {
+          statusBadge = `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg whitespace-nowrap ${isSelected ? 'bg-blue-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">🟢 예약가능 (1:1/1:3)</span>`;
+        } else if (isOneOnOne) {
+          // 🎯 1:1 예약 완료: 누가 예약했는지 실명 명확히 표기
+          const reservedName = slotBookings[0].studentName;
+          statusBadge = `<span class="shrink-0 text-xs font-semibold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-lg whitespace-nowrap">🎯 1:1 마감</span>`;
+          isClickable = false;
+
+          membersDetailHtml = `
+            <div class="mt-2 p-2 bg-slate-100 rounded-xl text-[11px] text-slate-700 flex items-center justify-between">
+              <span>🎯 예약 회원: <b class="text-slate-900">${reservedName}</b></span>
+              <span class="text-slate-500 font-semibold">1:1 단독수업</span>
+            </div>
+          `;
+        } else if (isGroup) {
+          // 👥 1:3 소그룹 예약 중 또는 마감: 참여 중인 학생들 실명 명확히 표기
+          const groupNames = slotBookings.map(b => b.studentName).join(', ');
+          if (count < 3) {
+            statusBadge = `<span class="shrink-0 text-xs font-bold text-blue-800 bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg whitespace-nowrap">👥 소그룹 모집중 (${count}/3)</span>`;
+            membersDetailHtml = `
+              <div class="mt-2 p-2 bg-blue-50 border border-blue-100 rounded-xl text-[11px] text-blue-900 flex items-center justify-between">
+                <span>👥 참여 회원: <b class="text-blue-950">${groupNames}</b></span>
+                <span class="text-blue-600 font-bold">잔여 ${3 - count}자리</span>
+              </div>
+            `;
+          } else {
+            statusBadge = `<span class="shrink-0 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg whitespace-nowrap">🔴 소그룹 마감 (3/3)</span>`;
+            membersDetailHtml = `
+              <div class="mt-2 p-2 bg-slate-100 rounded-xl text-[11px] text-slate-600 flex items-center justify-between">
+                <span>👥 참여 회원: <b class="text-slate-800">${groupNames}</b></span>
+                <span class="text-rose-600 font-bold">정원 마감</span>
+              </div>
+            `;
+            isClickable = false;
+          }
         }
 
-        // Card Assembly
-        const cardEl = document.createElement("div");
-        cardEl.className = `p-3.5 rounded-2xl border transition-all ${cardBg} ${isClickable && !myDayBooking ? 'cursor-pointer hover:border-blue-400 active:scale-[0.99]' : ''}`;
-        
-        // Click handler for opening booking modal
-        if (isClickable && !isBlocked) {
-          cardEl.onclick = (e) => {
-            if (e.target.tagName === 'BUTTON') return;
-            handleSlotClick(prog, slotBookings, myDayBooking);
+        const div = document.createElement("div");
+        div.className = `p-3.5 sm:p-4 rounded-2xl border transition select-none ${
+          isMyBookingThisSlot
+            ? 'bg-blue-50/90 border-blue-300 ring-2 ring-blue-500'
+            : (!isClickable
+                ? 'bg-slate-100/70 border-slate-200 opacity-60 cursor-not-allowed'
+                : (isSelected
+                    ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500 cursor-pointer'
+                    : 'bg-white border-slate-200 hover:border-blue-300 cursor-pointer'))
+        }`;
+
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span class="font-bold text-slate-800 text-sm leading-snug">${prog.name}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 whitespace-nowrap">${prog.tag}</span>
+              </div>
+              <div class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1">
+                <span class="shrink-0">🕒</span>
+                <span class="truncate">${timeText}</span>
+              </div>
+            </div>
+            ${statusBadge}
+          </div>
+          ${membersDetailHtml}
+        `;
+
+        if (!isMyBookingThisSlot) {
+          div.onclick = () => {
+            if (myBookingOnDate) {
+              alert(`하루에 1개 강습만 예약하실 수 있습니다.\n\n다른 시간대로 변경하시려면 현재 예약된 [${myBookingOnDate.programName}] 강습을 먼저 취소해주세요.`);
+              return;
+            }
+
+            if (!isClickable) return;
+
+            if (selectedProgramId === prog.id) {
+              selectedProgramId = null;
+            } else {
+              selectedProgramId = prog.id;
+            }
+            updateLessonTypeOptions();
+            toggleScubaOptionVisibility();
+            renderProgramSlots();
           };
         }
 
-        cardEl.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center space-x-1.5 mb-1">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-blue-300 border border-slate-700">${prog.category}</span>
-                <h4 class="font-bold text-white text-sm">${prog.title}</h4>
-              </div>
-              <p class="text-xs text-slate-400 flex items-center gap-1">
-                <span>🕒</span> ${prog.defaultTime}
-              </p>
-            </div>
-            <div class="flex flex-col items-end gap-1.5">
-              ${badgeHtml}
-              ${actionBtnHtml}
-            </div>
-          </div>
-          ${participantsHtml}
-        `;
-
-        container.appendChild(cardEl);
+        container.appendChild(div);
       });
+
+      updateLessonTypeOptions();
     }
 
-    /* --- 8. SLOT CLICK & BOOKING MODAL LOGIC --- */
-    function handleSlotClick(prog, existingBookings, myDayBooking) {
+    // 14. 수업 방식(1:1 vs 1:3) 옵션 업데이트
+    function updateLessonTypeOptions() {
+      const wrap = document.getElementById("lessonTypeWrapper");
+      const choiceArea = document.getElementById("lessonTypeChoiceArea");
+      const joinedArea = document.getElementById("lessonTypeJoinedGroupArea");
+      const subText = document.getElementById("lessonTypeSubText");
+
+      if (!selectedProgramId) {
+        if (wrap) wrap.classList.add("hidden");
+        return;
+      }
+
+      if (wrap) wrap.classList.remove("hidden");
+
+      const slotBookings = reservationsForSelectedDate.filter(r => r.programId === selectedProgramId);
+
+      if (slotBookings.length === 0) {
+        choiceArea.classList.remove("hidden");
+        joinedArea.classList.add("hidden");
+        subText.innerText = "수업 형태를 선택해주세요";
+        setLessonType(selectedLessonType || "one_on_one");
+      } else {
+        selectedLessonType = "group";
+        choiceArea.classList.add("hidden");
+        joinedArea.classList.remove("hidden");
+        subText.innerText = "소그룹 동반 참여 모드";
+
+        const count = slotBookings.length;
+        document.getElementById("groupVacancyBadge").innerText = `잔여 ${3 - count}자리`;
+        const existingNames = slotBookings.map(b => b.studentName).join(', ');
+        document.getElementById("groupExistingMembersText").innerHTML = `현재 참여 회원: <b class="text-blue-900">${existingNames}</b>`;
+      }
+    }
+
+    function setLessonType(type) {
+      selectedLessonType = type;
+      const btn11 = document.getElementById("btnLesson_11");
+      const btnGroup = document.getElementById("btnLesson_group");
+
+      if (!btn11 || !btnGroup) return;
+
+      if (type === 'one_on_one') {
+        btn11.className = "lesson-type-card active p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-left transition flex flex-col justify-between";
+        btnGroup.className = "lesson-type-card p-3 rounded-xl border border-slate-200 bg-white text-left transition flex flex-col justify-between hover:border-slate-300";
+      } else {
+        btnGroup.className = "lesson-type-card active p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-left transition flex flex-col justify-between";
+        btn11.className = "lesson-type-card p-3 rounded-xl border border-slate-200 bg-white text-left transition flex flex-col justify-between hover:border-slate-300";
+      }
+    }
+
+    // 15. 스킨스쿠버 세부 장소 선택
+    function toggleScubaOptionVisibility() {
+      const box = document.getElementById("scubaLocationBox");
+      const btnGroup = document.getElementById("scubaLocationBtnGroup");
+      const fixedText = document.getElementById("scubaLocationFixedText");
+      if (!box) return;
+
+      const prog = PROGRAMS.find(p => p.id === selectedProgramId);
+      if (prog && prog.hasLocationOption) {
+        box.classList.remove("hidden");
+
+        const slotBookings = reservationsForSelectedDate.filter(r => r.programId === selectedProgramId);
+        if (slotBookings.length > 0) {
+          const fixedLoc = slotBookings[0].location || "수영장";
+          selectedScubaLocation = fixedLoc;
+          btnGroup.classList.add("hidden");
+          fixedText.classList.remove("hidden");
+          fixedText.innerText = `※ 앞선 소그룹 회원이 '${fixedLoc}' 교육으로 신청하여 동일하게 배정됩니다.`;
+        } else {
+          btnGroup.classList.remove("hidden");
+          fixedText.classList.add("hidden");
+          selectScubaLocation(selectedScubaLocation || "수영장");
+        }
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function selectScubaLocation(loc) {
+      selectedScubaLocation = loc;
+      const btnPool = document.getElementById("locBtn_pool");
+      const btnSea = document.getElementById("locBtn_sea");
+      if (!btnPool || !btnSea) return;
+
+      if (loc === "수영장") {
+        btnPool.className = "py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-bold transition shadow-sm";
+        btnSea.className = "py-2.5 px-3 rounded-xl border border-blue-200 bg-white font-semibold text-blue-800 hover:bg-blue-50 transition";
+      } else {
+        btnSea.className = "py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-bold transition shadow-sm";
+        btnPool.className = "py-2.5 px-3 rounded-xl border border-blue-200 bg-white font-semibold text-blue-800 hover:bg-blue-50 transition";
+      }
+    }
+
+    // 16. 참고사항 토글 칩
+    function toggleNoteChip(val) {
+      const input = document.getElementById("noteInput");
+      const chips = document.querySelectorAll(".note-chip");
+
+      if (selectedNoteTag === val) {
+        selectedNoteTag = "";
+        chips.forEach(c => c.classList.remove("active"));
+        if (input && input.value === val) input.value = "";
+      } else {
+        selectedNoteTag = val;
+        chips.forEach(c => {
+          if (c.getAttribute("data-val") === val) {
+            c.classList.add("active");
+          } else {
+            c.classList.remove("active");
+          }
+        });
+        if (input) {
+          if (val === "기타") {
+            input.value = "";
+            input.focus();
+          } else {
+            input.value = val;
+          }
+        }
+      }
+    }
+
+    // 17. 실시간 예약 신청 제출 (1일 1강습 원칙 검증)
+    async function submitReservation() {
       if (!currentUser) {
-        alert("예약을 위해 먼저 로그인 또는 회원등록을 해주세요.");
+        alert("회원 정보를 먼저 등록하거나 조회해주세요.");
         showView("viewLogin");
         return;
       }
-
-      // 1-Day 1-Class Enforcement Rule
-      if (myDayBooking) {
-        alert(`이미 해당 날짜(${selectedDate})에 [${myDayBooking.programName}] 강습이 예약되어 있습니다.\n\n스포츠바우처 규정상 1일 1강습만 예약 가능합니다.\n시간/프로그램 변경을 원하시면 기존 예약을 먼저 취소해주세요.`);
+      const dateVal = document.getElementById("selectedDate").value;
+      if (!dateVal) {
+        alert("예약 날짜를 선택해주세요.");
         return;
       }
 
-      currentSelectedSlot = {
-        prog,
-        existingBookings
-      };
-
-      // Modal Title & Times
-      document.getElementById("modalProgramTitle").textContent = prog.title;
-      document.getElementById("modalProgramTime").textContent = prog.defaultTime;
-      document.getElementById("modalNoteInput").value = "";
-
-      const lessonTypeContainer = document.getElementById("modalLessonTypeContainer");
-      const groupLockedNotice = document.getElementById("modalGroupLockedNotice");
-      const labelLesson1 = document.getElementById("labelLesson1");
-      const labelLesson3 = document.getElementById("labelLesson3");
-      const radio1 = document.querySelector('input[name="modalLessonType"][value="one_on_one"]');
-      const radio3 = document.querySelector('input[name="modalLessonType"][value="group"]');
-
-      const scubaContainer = document.getElementById("modalScubaLocationContainer");
-      const scubaLockedNotice = document.getElementById("modalScubaLocLockedNotice");
-      const radioPool = document.querySelector('input[name="modalScubaLocation"][value="수영장"]');
-      const radioOcean = document.querySelector('input[name="modalScubaLocation"][value="바다"]');
-
-      if (existingBookings.length > 0) {
-        // Group is already created by first participant -> Locked to 1:3 group
-        radio3.checked = true;
-        labelLesson1.classList.add("opacity-40", "pointer-events-none");
-        labelLesson3.classList.remove("opacity-40", "pointer-events-none");
-        labelLesson3.classList.add("border-blue-500", "bg-blue-950/40");
-        labelLesson1.classList.remove("border-blue-500", "bg-blue-950/40");
-        groupLockedNotice.classList.remove("hidden");
-
-        if (prog.isScuba) {
-          scubaContainer.classList.remove("hidden");
-          const lockedLoc = existingBookings[0].location || "수영장";
-          if (lockedLoc === "바다") {
-            radioOcean.checked = true;
-          } else {
-            radioPool.checked = true;
-          }
-          radioPool.disabled = true;
-          radioOcean.disabled = true;
-          scubaLockedNotice.classList.remove("hidden");
-          scubaLockedNotice.textContent = `ℹ️ 먼저 신청한 회원의 장소 [${lockedLoc}]로 자동 배정됩니다.`;
-        } else {
-          scubaContainer.classList.add("hidden");
-        }
-      } else {
-        // Fresh empty slot -> User can choose 1:1 or 1:3
-        radio1.checked = true;
-        labelLesson1.classList.remove("opacity-40", "pointer-events-none");
-        labelLesson3.classList.remove("opacity-40", "pointer-events-none");
-        labelLesson1.classList.add("border-blue-500", "bg-blue-950/40");
-        labelLesson3.classList.remove("border-blue-500", "bg-blue-950/40");
-        groupLockedNotice.classList.add("hidden");
-
-        if (prog.isScuba) {
-          scubaContainer.classList.remove("hidden");
-          radioPool.checked = true;
-          radioPool.disabled = false;
-          radioOcean.disabled = false;
-          scubaLockedNotice.classList.add("hidden");
-        } else {
-          scubaContainer.classList.add("hidden");
-        }
+      if (blockedDatesMap.hasOwnProperty(dateVal)) {
+        alert(`해당 날짜는 [${blockedDatesMap[dateVal]}] 사유로 인해 예약이 불가합니다.`);
+        return;
       }
 
-      // Show Modal
-      document.getElementById("modalBooking").classList.remove("hidden");
-    }
-
-    function onModalLessonTypeChange() {
-      const val = document.querySelector('input[name="modalLessonType"]:checked').value;
-      const label1 = document.getElementById("labelLesson1");
-      const label3 = document.getElementById("labelLesson3");
-      if (val === "one_on_one") {
-        label1.classList.add("border-blue-500", "bg-blue-950/40");
-        label3.classList.remove("border-blue-500", "bg-blue-950/40");
-      } else {
-        label3.classList.add("border-blue-500", "bg-blue-950/40");
-        label1.classList.remove("border-blue-500", "bg-blue-950/40");
+      if (!selectedProgramId) {
+        alert("원하시는 강습 프로그램을 선택해주세요.");
+        return;
       }
-    }
 
-    function setNoteChip(text) {
-      const input = document.getElementById("modalNoteInput");
-      if (!input.value.trim()) {
-        input.value = text;
-      } else if (!input.value.includes(text)) {
-        input.value += `, ${text}`;
-      }
-    }
-
-    function closeBookingModal() {
-      document.getElementById("modalBooking").classList.add("hidden");
-      currentSelectedSlot = null;
-    }
-
-    async function submitReservation() {
-      if (!currentUser || !currentSelectedSlot) return;
-      const { prog, existingBookings } = currentSelectedSlot;
-      const btn = document.getElementById("modalSubmitBtn");
+      const prog = PROGRAMS.find(p => p.id === selectedProgramId);
+      const noteText = document.getElementById("noteInput").value.trim() || selectedNoteTag || "없음";
 
       try {
-        btn.disabled = true;
-        btn.textContent = "예약 처리 중...";
+        // 당일 중복 예약 서버 이중 검증
+        const snapAllDay = await db.collection("reservations").where("date", "==", dateVal).get();
+        const allDayBookings = [];
+        snapAllDay.forEach(d => allDayBookings.push({ id: d.id, ...d.data() }));
 
-        // Double check 1-day 1-class restriction strictly in Firestore
-        const daySnap = await db.collection("reservations").where("date", "==", selectedDate).get();
-        const allDayReservations = [];
-        daySnap.forEach(d => allDayReservations.push({ id: d.id, ...d.data() }));
-
-        const alreadyBooked = allDayReservations.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
-        if (alreadyBooked) {
-          alert(`이미 해당 날짜(${selectedDate})에 [${alreadyBooked.programName}] 강습이 예약되어 있습니다.\n\n스포츠바우처 규정에 따라 1일 1강습만 가능합니다.`);
-          closeBookingModal();
+        const alreadyToday = allDayBookings.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
+        if (alreadyToday) {
+          alert(`이미 해당 날짜(${dateVal})에 [${alreadyToday.programName}] 강습이 예약되어 있습니다.\n\n스포츠바우처 규정상 1일 1강습만 예약 가능합니다.\n시간 변경을 원하시면 기존 예약을 취소 후 다시 신청해주세요.`);
           return;
         }
 
-        // Check slot capacity
-        const currentSlotReservations = allDayReservations.filter(r => r.programId === prog.id);
-        if (currentSlotReservations.some(r => r.lessonType === "one_on_one")) {
-          alert("죄송합니다. 방금 다른 회원이 1:1 집중수업으로 신청하여 마감되었습니다.");
-          closeBookingModal();
-          return;
-        }
-        if (currentSlotReservations.length >= 3) {
-          alert("죄송합니다. 정원(3명)이 이미 마감되었습니다.");
-          closeBookingModal();
-          return;
-        }
-
-        // Determine Lesson Type
-        let lessonType = "one_on_one";
-        if (currentSlotReservations.length > 0) {
-          lessonType = "group";
-        } else {
-          lessonType = document.querySelector('input[name="modalLessonType"]:checked').value;
-        }
-
-        // Determine Location & Time
-        let location = "일반수영장";
+        const slotBookings = allDayBookings.filter(r => r.programId === selectedProgramId);
+        let finalLessonType = selectedLessonType || "one_on_one";
+        let location = "전용수영장";
         let classTime = prog.defaultTime;
 
-        if (prog.isScuba) {
-          if (currentSlotReservations.length > 0 && currentSlotReservations[0].location) {
-            location = currentSlotReservations[0].location;
-          } else {
-            location = document.querySelector('input[name="modalScubaLocation"]:checked').value;
+        if (slotBookings.length > 0) {
+          const first = slotBookings[0];
+          if (first.lessonType !== 'group') {
+            alert("죄송합니다. 해당 시간대는 이미 다른 회원의 1:1 단독 집중수업으로 마감되었습니다.");
+            return;
           }
-          classTime = prog.times[location] || prog.defaultTime;
+          if (slotBookings.length >= 3) {
+            alert("죄송합니다. 해당 1:3 소그룹 레슨이 방금 전 정원(3명) 마감되었습니다.");
+            return;
+          }
+          finalLessonType = "group";
+          location = first.location || "수영장";
+          classTime = first.classTime || prog.defaultTime;
+        } else {
+          if (prog.hasLocationOption) {
+            location = selectedScubaLocation || "수영장";
+            classTime = prog.times[location] || prog.times["수영장"];
+          }
         }
 
-        const note = document.getElementById("modalNoteInput").value.trim();
+        const typeLabel = (finalLessonType === 'group') ? "1:3 소그룹 레슨" : "1:1 맞춤 집중수업";
 
-        // Create Reservation Document
-        const newReservation = {
-          date: selectedDate,
+        if (!confirm(`[예약 확인]\n• 날짜: ${dateVal}\n• 학생명: ${currentUser.studentName}\n• 프로그램: ${prog.name}\n• 수업형태: ${typeLabel}\n• 장소/시간: ${location} (${classTime})\n\n위 내용으로 실시간 예약을 확정하시겠습니까?`)) {
+          return;
+        }
+
+        await db.collection("reservations").add({
+          date: dateVal,
           programId: prog.id,
-          programName: prog.title,
-          category: prog.category,
-          lessonType, // "one_on_one" | "group"
-          location,
-          classTime,
-          note,
+          programName: prog.name,
+          location: location,
+          classTime: classTime,
+          lessonType: finalLessonType,
           memberId: currentUser.id,
           studentName: currentUser.studentName,
           age: currentUser.age,
@@ -1191,356 +1634,429 @@ https://myounguk.github.io/aqua/
           guardianPhone: currentUser.guardianPhone,
           emergencyPhone: currentUser.emergencyPhone || "",
           voucherType: currentUser.voucherType || "장애인스포츠강좌이용권",
+          note: noteText,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-
-        await db.collection("reservations").add(newReservation);
-
-        alert(`예약이 성공적으로 완료되었습니다!\n\n- 일자: ${selectedDate}\n- 강습: ${prog.title}\n- 형태: ${lessonType === 'one_on_one' ? '1:1 단독수업' : '1:3 소그룹 레슨'}\n- 장소/시간: ${location} (${classTime})`);
-        closeBookingModal();
-      } catch (err) {
-        console.error("예약 등록 오류:", err);
-        alert("예약 처리 중 오류가 발생했습니다. 다시 시도해주세요.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "예약 확정하기";
-      }
-    }
-
-    async function cancelMyReservation(reservationId, event) {
-      if (event) event.stopPropagation();
-      if (!confirm("정말 예약을 취소하시겠습니까?\n취소 후 다른 시간대로 재신청이 가능합니다.")) {
-        return;
-      }
-
-      try {
-        await db.collection("reservations").doc(reservationId).delete();
-        alert("예약이 정상적으로 취소되었습니다.");
-      } catch (err) {
-        console.error("예약 취소 오류:", err);
-        alert("예약 취소 중 오류가 발생했습니다.");
-      }
-    }
-
-    /* --- 9. ADMIN DASHBOARD & PIN AUTH --- */
-    function openAdminPinModal() {
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("modalAdminPin").classList.remove("hidden");
-    }
-
-    function closeAdminPinModal() {
-      document.getElementById("modalAdminPin").classList.add("hidden");
-    }
-
-    function verifyAdminPin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin === "1234") {
-        closeAdminPinModal();
-        showView("viewAdmin");
-      } else {
-        alert("PIN 번호가 일치하지 않습니다.");
-      }
-    }
-
-    function exitAdminView() {
-      if (currentUser) {
-        showView("viewBooking");
-      } else {
-        showView("viewIntro");
-      }
-    }
-
-    function switchAdminTab(tabName) {
-      const tabs = ["reservations", "members", "holidays"];
-      tabs.forEach((t, idx) => {
-        const btn = document.getElementById(`adminTabBtn${idx+1}`);
-        const content = document.getElementById(`adminTabContent_${t}`);
-        if (t === tabName) {
-          btn.className = "py-2 rounded-lg bg-blue-600 text-white shadow transition font-bold";
-          content.classList.remove("hidden");
-        } else {
-          btn.className = "py-2 rounded-lg text-slate-400 hover:text-white transition font-bold";
-          content.classList.add("hidden");
-        }
-      });
-    }
-
-    async function loadAdminReservations() {
-      const filterDate = document.getElementById("adminFilterDate").value;
-      const listEl = document.getElementById("adminReservationsList");
-      listEl.innerHTML = `<div class="text-center py-4 text-slate-400 animate-pulse">조회 중...</div>`;
-
-      try {
-        const snap = await db.collection("reservations").where("date", "==", filterDate).get();
-        if (snap.empty) {
-          listEl.innerHTML = `<div class="text-center py-6 text-slate-400">해당 날짜에 예약된 강습이 없습니다.</div>`;
-          return;
-        }
-
-        let html = "";
-        snap.forEach(doc => {
-          const r = doc.data();
-          html += `
-            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 flex flex-col gap-1.5 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-white text-xs">${r.programName}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full ${r.lessonType === 'one_on_one' ? 'bg-indigo-900 text-indigo-300 border border-indigo-700' : 'bg-cyan-900 text-cyan-300 border border-cyan-700'} font-bold">
-                  ${r.lessonType === 'one_on_one' ? '1:1 단독' : '1:3 소그룹'}
-                </span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-300">
-                <span>👤 <strong>${r.studentName}</strong> (만 ${r.age}세) / ${r.guardianName} (${r.guardianPhone})</span>
-                <button onclick="adminDeleteReservation('${doc.id}')" class="text-rose-400 hover:text-rose-300 text-[10px] underline">취소삭제</button>
-              </div>
-              <div class="text-[10px] text-slate-400 flex flex-wrap gap-2">
-                <span>📍 ${r.location || '수영장'} (${r.classTime})</span>
-                <span>🏷️ ${r.voucherType}</span>
-                ${r.note ? `<span class="text-amber-300">📝 ${r.note}</span>` : ''}
-              </div>
-            </div>
-          `;
         });
-        listEl.innerHTML = html;
+
+        alert(`🎉 [${typeLabel}] 예약이 성공적으로 확정되었습니다!`);
+        selectedProgramId = null;
       } catch (err) {
-        console.error("관리자 예약 로드 오류:", err);
-        listEl.innerHTML = `<div class="text-rose-400 text-center py-2">예약 목록을 불러오지 못했습니다.</div>`;
+        console.error(err);
+        alert("예약 처리 중 오류가 발생했습니다: " + err.message);
       }
     }
 
-    async function adminDeleteReservation(id) {
-      if (!confirm("관리자 권한으로 이 예약을 취소/삭제하시겠습니까?")) return;
-      try {
-        await db.collection("reservations").doc(id).delete();
-        alert("예약이 삭제되었습니다.");
-        loadAdminReservations();
-      } catch (err) {
-        alert("삭제 중 오류가 발생했습니다.");
-      }
-    }
+    // 18. 🌟 내 예약 목록 실시간 구독(onSnapshot) 및 취소
+    function loadMyReservations() {
+      const container = document.getElementById("myReservationList");
+      if (!container || !currentUser) return;
 
-    let allMembersCache = [];
-    async function loadAdminMembers() {
-      const listEl = document.getElementById("adminMembersList");
-      listEl.innerHTML = `<div class="text-center py-4 text-slate-400 animate-pulse">회원 명단 불러오는 중...</div>`;
-
-      try {
-        const snap = await db.collection("members").orderBy("createdAt", "desc").get();
-        allMembersCache = [];
-        snap.forEach(doc => {
-          allMembersCache.push({ id: doc.id, ...doc.data() });
-        });
-        document.getElementById("adminMemberCount").textContent = allMembersCache.length;
-        renderAdminMembers(allMembersCache);
-      } catch (err) {
-        console.error("회원 로드 오류:", err);
-        listEl.innerHTML = `<div class="text-rose-400 text-center py-2">회원 명단을 불러오지 못했습니다.</div>`;
-      }
-    }
-
-    function renderAdminMembers(members) {
-      const listEl = document.getElementById("adminMembersList");
-      if (members.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-4 text-slate-400">등록된 회원이 없습니다.</div>`;
-        return;
+      if (unsubscribeMyReservations) {
+        unsubscribeMyReservations();
+        unsubscribeMyReservations = null;
       }
 
-      let html = "";
-      members.forEach(m => {
-        html += `
-          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between shadow-sm">
-            <div>
-              <div class="flex items-center space-x-1.5">
-                <span class="font-bold text-white text-xs">${m.studentName}</span>
-                <span class="text-[10px] text-slate-400">만 ${m.age}세</span>
-                <span class="text-[10px] px-1.5 py-0.2 bg-blue-900/60 text-blue-300 rounded">${m.voucherType || '바우처'}</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">
-                보호자: ${m.guardianName} (${m.guardianPhone})
-                ${m.emergencyPhone ? ` / 비상: ${m.emergencyPhone}` : ''}
-              </p>
-            </div>
-            <button onclick="adminDeleteMember('${m.id}', '${m.studentName}')" class="text-slate-500 hover:text-rose-400 text-xs px-2 py-1">삭제</button>
-          </div>
-        `;
-      });
-      listEl.innerHTML = html;
-    }
-
-    function filterAdminMembers() {
-      const q = document.getElementById("adminMemberSearch").value.trim().toLowerCase();
-      if (!q) {
-        renderAdminMembers(allMembersCache);
-        return;
-      }
-      const filtered = allMembersCache.filter(m => 
-        (m.studentName && m.studentName.toLowerCase().includes(q)) ||
-        (m.guardianName && m.guardianName.toLowerCase().includes(q)) ||
-        (m.guardianPhone && m.guardianPhone.includes(q))
-      );
-      renderAdminMembers(filtered);
-    }
-
-    async function adminDeleteMember(id, name) {
-      if (!confirm(`[${name}] 회원을 완전히 삭제하시겠습니까?`)) return;
-      try {
-        await db.collection("members").doc(id).delete();
-        alert("회원이 삭제되었습니다.");
-        loadAdminMembers();
-      } catch (err) {
-        alert("삭제 중 오류가 발생했습니다.");
-      }
-    }
-
-    /* --- 10. HOLIDAY / BLOCKED DATES MANAGEMENT --- */
-    function setHolidayReason(reason) {
-      document.getElementById("holidayReasonInput").value = reason;
-    }
-
-    async function handleAddHoliday() {
-      const start = document.getElementById("holidayStartDate").value;
-      const end = document.getElementById("holidayEndDate").value;
-      const reason = document.getElementById("holidayReasonInput").value.trim() || "강습 휴무일";
-
-      if (!start) {
-        alert("시작일을 선택해주세요.");
-        return;
-      }
-
-      try {
-        const datesToBlock = [];
-        if (!end || end === start) {
-          datesToBlock.push(start);
-        } else {
-          let curr = new Date(start + "T00:00:00");
-          const last = new Date(end + "T00:00:00");
-          if (curr > last) {
-            alert("종료일이 시작일보다 빠릅니다.");
+      unsubscribeMyReservations = db.collection("reservations")
+        .where("memberId", "==", currentUser.id)
+        .onSnapshot(snap => {
+          if (snap.empty) {
+            container.innerHTML = `<p class="text-slate-400 py-2 text-center text-xs">예약된 내역이 없습니다.</p>`;
             return;
           }
-          while (curr <= last) {
-            const y = curr.getFullYear();
-            const m = String(curr.getMonth() + 1).padStart(2, '0');
-            const d = String(curr.getDate()).padStart(2, '0');
-            datesToBlock.push(`${y}-${m}-${d}`);
-            curr.setDate(curr.getDate() + 1);
-          }
-        }
 
-        const batch = db.batch();
-        datesToBlock.forEach(dStr => {
-          const docRef = db.collection("blocked_dates").doc(dStr);
-          batch.set(docRef, {
-            date: dStr,
-            reason: reason,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        });
+          let list = [];
+          snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+          list.sort((a, b) => b.date.localeCompare(a.date));
 
-        await batch.commit();
-        alert(`${datesToBlock.length}일간의 휴무일이 등록되었습니다.`);
-        document.getElementById("holidayStartDate").value = "";
-        document.getElementById("holidayEndDate").value = "";
-        document.getElementById("holidayReasonInput").value = "";
-        loadAdminHolidays();
-      } catch (err) {
-        console.error("휴무일 등록 오류:", err);
-        alert("휴무일 등록 중 오류가 발생했습니다.");
-      }
-    }
+          container.innerHTML = list.map(r => {
+            const isGroup = (r.lessonType === 'group');
+            const typeBadge = isGroup 
+              ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[11px]">1:3 소그룹</span>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[11px]">1:1 단독</span>`;
 
-    async function loadAdminHolidays() {
-      const listEl = document.getElementById("adminHolidaysList");
-      try {
-        const snap = await db.collection("blocked_dates").orderBy("date", "desc").get();
-        if (snap.empty) {
-          listEl.innerHTML = `<div class="text-slate-400 py-2">등록된 휴무일이 없습니다.</div>`;
-          return;
-        }
-
-        let html = "";
-        snap.forEach(doc => {
-          const data = doc.data();
-          html += `
-            <div class="bg-slate-900 px-3 py-2 rounded-lg border border-slate-700/80 flex items-center justify-between">
-              <div>
-                <span class="font-bold text-rose-300">${doc.id}</span>
-                <span class="text-slate-300 ml-2">(${data.reason || '휴무'})</span>
+            return `
+              <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>${r.date}</span>
+                    ${typeBadge}
+                    <span class="text-blue-600 font-semibold text-xs">(${r.location || '수영장'})</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">
+                    ${r.programName} | ${r.classTime}
+                  </div>
+                </div>
+                <button onclick="cancelReservation('${r.id}', '${r.date}', '${r.programName}')" class="px-3 py-1.5 rounded-xl border border-red-200 text-red-600 font-semibold hover:bg-red-50 text-xs whitespace-nowrap">
+                  취소
+                </button>
               </div>
-              <button onclick="adminDeleteHoliday('${doc.id}')" class="text-rose-400 hover:text-rose-300 text-xs">삭제</button>
-            </div>
-          `;
-        });
-        listEl.innerHTML = html;
-      } catch (err) {
-        console.error("휴무일 로드 오류:", err);
-      }
+            `;
+          }).join('');
+        }, err => console.error("내 예약 실시간 구독 오류:", err));
     }
 
-    async function adminDeleteHoliday(dateStr) {
-      if (!confirm(`[${dateStr}] 휴무 설정을 해제하시겠습니까?`)) return;
+    async function cancelReservation(docId, rDate, pName) {
+      if (!confirm(`[예약 취소]\n${rDate} [${pName}]\n예약을 정말로 취소하시겠습니까?`)) return;
       try {
-        await db.collection("blocked_dates").doc(dateStr).delete();
-        loadAdminHolidays();
+        await db.collection("reservations").doc(docId).delete();
+        alert("예약이 취소되었습니다. 이제 다른 시간대를 선택하실 수 있습니다.");
       } catch (err) {
-        alert("삭제 중 오류가 발생했습니다.");
+        console.error(err);
+        alert("취소 처리 실패: " + err.message);
       }
     }
 
-    /* --- 11. EXCEL EXPORT (SHEETJS) --- */
-    async function exportToExcel() {
-      try {
-        const snap = await db.collection("reservations").orderBy("date", "desc").get();
-        if (snap.empty) {
-          alert("내보낼 예약 데이터가 없습니다.");
-          return;
-        }
-
-        const data = [];
-        snap.forEach(doc => {
-          const r = doc.data();
-          data.push({
-            "강습일자": r.date,
-            "프로그램": r.programName,
-            "수업형태": r.lessonType === "one_on_one" ? "1:1 단독수업" : "1:3 소그룹 레슨",
-            "장소/시간": `${r.location || '수영장'} (${r.classTime || ''})`,
-            "학생이름": r.studentName,
-            "학생나이": `만 ${r.age}세`,
-            "보호자성함": r.guardianName,
-            "보호자연락처": r.guardianPhone,
-            "비상연락처": r.emergencyPhone || "",
-            "바우처종류": r.voucherType,
-            "수업목표/메모": r.note || ""
-          });
-        });
-
-        const ws = XLSX.utils.json_to_sheet(data);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "수중운동_예약현황");
-
-        const todayStr = new Date().toISOString().slice(0,10);
-        XLSX.writeFile(wb, `수중운동_예약명단_${todayStr}.xlsx`);
-      } catch (err) {
-        console.error("엑셀 출력 오류:", err);
-        alert("엑셀 저장 중 오류가 발생했습니다.");
-      }
+    // 19. 카카오톡 예약 설명서 모달 및 공유
+    function getKakaoGuideMessage() {
+      const el = document.getElementById("kakaoGuideText");
+      return el ? el.innerText.trim() : "";
     }
 
-    /* --- 12. KAKAO GUIDE MODAL & CLIPBOARD --- */
     function openKakaoGuideModal() {
-      document.getElementById("modalKakaoGuide").classList.remove("hidden");
+      const modal = document.getElementById("modalKakaoGuide");
+      if (modal) modal.classList.remove("hidden");
     }
 
     function closeKakaoGuideModal() {
-      document.getElementById("modalKakaoGuide").classList.add("hidden");
+      const modal = document.getElementById("modalKakaoGuide");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function shareKakaoGuide() {
+      const text = getKakaoGuideMessage();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "스포츠바우처 수중운동 실시간 예약 안내",
+            text: text,
+            url: "https://myounguk.github.io/aqua/"
+          });
+        } catch (err) {
+          if (err.name !== 'AbortError') copyKakaoGuideText();
+        }
+      } else {
+        copyKakaoGuideText();
+      }
     }
 
     function copyKakaoGuideText() {
-      const text = document.getElementById("kakaoGuideTextContent").innerText.trim();
-      navigator.clipboard.writeText(text).then(() => {
-        alert("학부모 안내 문구가 클립보드에 복사되었습니다!\n카카오톡 또는 문자에 바로 붙여넣기 하세요.");
-      }).catch(err => {
-        alert("복사에 실패했습니다. 텍스트를 직접 길게 눌러 복사해주세요.");
-      });
+      const text = getKakaoGuideMessage();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기 해주세요.");
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.top = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기 해주세요.");
+      } catch (err) {
+        alert("복사에 실패했습니다. 문구를 직접 드래그하여 복사해주세요.");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // 20. 관리자 모드 PIN 진입 및 3단 탭 전환
+    function promptAdmin() {
+      const pin = prompt("관리자 보안 PIN 번호 4자리를 입력하세요:");
+      if (pin === ADMIN_PIN) {
+        showView("viewAdmin");
+        switchAdminTab("reservations");
+      } else if (pin !== null) {
+        alert("관리자 비밀번호가 일치하지 않습니다.");
+      }
+    }
+
+    function exitAdmin() {
+      if (unsubscribeAdminReservations) {
+        unsubscribeAdminReservations();
+        unsubscribeAdminReservations = null;
+      }
+      goHome();
+    }
+
+    function switchAdminTab(tab) {
+      const tabRes = document.getElementById("adminTabReservations");
+      const tabMem = document.getElementById("adminTabMembers");
+      const tabBlk = document.getElementById("adminTabBlockedDates");
+      const btnRes = document.getElementById("tabBtnReservations");
+      const btnMem = document.getElementById("tabBtnMembers");
+      const btnBlk = document.getElementById("tabBtnBlockedDates");
+
+      tabRes.classList.add("hidden");
+      tabMem.classList.add("hidden");
+      tabBlk.classList.add("hidden");
+
+      btnRes.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+      btnMem.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+      btnBlk.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+
+      if (tab === "reservations") {
+        tabRes.classList.remove("hidden");
+        btnRes.className = "py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
+        loadAdminReservations();
+      } else if (tab === "members") {
+        tabMem.classList.remove("hidden");
+        btnMem.className = "py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
+        loadAdminMembers();
+      } else if (tab === "blockedDates") {
+        tabBlk.classList.remove("hidden");
+        btnBlk.className = "py-2.5 rounded-xl bg-white text-rose-600 shadow-sm transition";
+        renderBlockedDatesTable();
+      }
+    }
+
+    // 21. 🌟 관리자 예약 목록 실시간 구독(onSnapshot)
+    function loadAdminReservations() {
+      const monthVal = document.getElementById("adminFilterMonth").value;
+      const tbody = document.getElementById("adminReservationTableBody");
+      if (!tbody) return;
+
+      if (unsubscribeAdminReservations) {
+        unsubscribeAdminReservations();
+        unsubscribeAdminReservations = null;
+      }
+
+      unsubscribeAdminReservations = db.collection("reservations").onSnapshot(snap => {
+        let list = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (!monthVal || (d.date && d.date.startsWith(monthVal))) {
+            list.push({ id: doc.id, ...d });
+          }
+        });
+
+        list.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">해당 월에 등록된 예약 내역이 없습니다.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(r => {
+          const isGroup = (r.lessonType === 'group');
+          const typeBadge = isGroup 
+            ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">1:3 소그룹</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">1:1 단독</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="p-3 text-center font-bold text-slate-800 whitespace-nowrap">${r.date}</td>
+              <td class="p-3 text-center whitespace-nowrap">${typeBadge}</td>
+              <td class="p-3 text-left whitespace-nowrap">
+                <div class="font-bold text-slate-800">${r.programName}</div>
+                <div class="text-[11px] text-blue-600">${r.location || '수영장'} (${r.classTime})</div>
+              </td>
+              <td class="p-3 text-center whitespace-nowrap">
+                <div class="font-bold text-slate-800">${r.studentName}</div>
+                <div class="text-[11px] text-slate-400">만 ${r.age || '-'}세</div>
+              </td>
+              <td class="p-3 text-left whitespace-nowrap font-mono text-[11px]">
+                <div>${r.guardianName}</div>
+                <a href="tel:${r.guardianPhone}" class="text-blue-600 underline">${r.guardianPhone}</a>
+              </td>
+              <td class="p-3 text-left text-[11px] text-slate-600 max-w-[150px] truncate" title="${r.note || '-'}">
+                ${r.note || '-'}
+              </td>
+              <td class="p-3 text-center whitespace-nowrap">
+                <button onclick="adminDeleteReservation('${r.id}')" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg border border-red-200 hover:bg-red-100 font-semibold text-[11px]">
+                  삭제
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }, err => console.error("관리자 예약 실시간 오류:", err));
+    }
+
+    async function adminDeleteReservation(docId) {
+      if (!confirm("관리자 권한으로 이 예약을 삭제하시겠습니까?")) return;
+      try {
+        await db.collection("reservations").doc(docId).delete();
+      } catch (err) {
+        alert("삭제 실패: " + err.message);
+      }
+    }
+
+    // 22. 관리자 회원 명단 로드
+    async function loadAdminMembers() {
+      const tbody = document.getElementById("adminMemberTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">회원 명단을 불러오는 중...</td></tr>`;
+
+      try {
+        const snap = await db.collection("members").get();
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">등록된 회원이 없습니다.</td></tr>`;
+          return;
+        }
+
+        let list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        list.sort((a, b) => (a.studentName || "").localeCompare(b.studentName || ""));
+
+        tbody.innerHTML = list.map(m => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3 text-left whitespace-nowrap">
+              <span class="font-bold text-slate-800">${m.studentName}</span>
+              <span class="text-slate-400 text-[11px] ml-1">(만 ${m.age || '-'}세)</span>
+            </td>
+            <td class="p-3 text-left whitespace-nowrap">
+              <span class="text-[11px] font-semibold text-blue-600">${m.voucherType || '장애인스포츠강좌이용권'}</span>
+            </td>
+            <td class="p-3 text-left whitespace-nowrap font-medium text-slate-700">
+              ${m.guardianName}
+            </td>
+            <td class="p-3 text-left whitespace-nowrap font-mono text-[11px] text-slate-700">
+              <div>${m.guardianPhone || '-'}</div>
+              ${m.emergencyPhone ? `<div class="text-[10px] text-slate-400">비상: ${m.emergencyPhone}</div>` : ''}
+            </td>
+            <td class="p-3 text-center whitespace-nowrap">
+              <div class="flex items-center justify-center gap-1.5">
+                <a href="tel:${m.guardianPhone}" class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition" title="전화걸기">
+                  📞
+                </a>
+                <a href="sms:${m.guardianPhone}" class="w-7 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition" title="문자보내기">
+                  💬
+                </a>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // 23. 엑셀 다운로드 기능
+    async function exportToExcel() {
+      const monthVal = document.getElementById("adminFilterMonth").value;
+      try {
+        const snap = await db.collection("reservations").get();
+        let list = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (!monthVal || (d.date && d.date.startsWith(monthVal))) {
+            list.push({ id: doc.id, ...d });
+          }
+        });
+
+        if (list.length === 0) {
+          alert("다운로드할 예약 데이터가 없습니다.");
+          return;
+        }
+
+        list.sort((a, b) => a.date.localeCompare(b.date));
+
+        const rows = list.map((d, idx) => {
+          const isGroup = (d.lessonType === 'group');
+          let fellows = "";
+          if (isGroup) {
+            fellows = list
+              .filter(item => item.date === d.date && item.programId === d.programId && item.id !== d.id)
+              .map(item => item.studentName)
+              .join(", ");
+          }
+
+          return {
+            "연번": idx + 1,
+            "이용일자": d.date || "",
+            "수업형태": isGroup ? "1:3 소그룹" : "1:1 단독",
+            "동반참여자": fellows || "-",
+            "학생명": d.studentName || "",
+            "만 나이": d.age || "",
+            "바우처구분": d.voucherType || "",
+            "보호자성함": d.guardianName || "",
+            "보호자연락처": d.guardianPhone || "",
+            "비상연락처": d.emergencyPhone || "",
+            "프로그램명": d.programName || "",
+            "교육장소": d.location || "수영장",
+            "강습시간": d.classTime || "",
+            "지도강사참고사항": d.note || ""
+          };
+        });
+
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "예약및쿠폰사용내역");
+        XLSX.writeFile(wb, `스포츠바우처_예약내역_${monthVal || '전체'}.xlsx`);
+      } catch (err) {
+        alert("엑셀 내보내기 오류: " + err.message);
+      }
+    }
+
+    async function exportMembersToExcel() {
+      try {
+        const snap = await db.collection("members").get();
+        let rows = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          rows.push({
+            "학생명": d.studentName || "",
+            "만 나이": d.age || "",
+            "바우처유형": d.voucherType || "",
+            "보호자성함": d.guardianName || "",
+            "보호자연락처": d.guardianPhone || "",
+            "비상연락처": d.emergencyPhone || ""
+          });
+        });
+
+        if (rows.length === 0) {
+          alert("다운로드할 회원 데이터가 없습니다.");
+          return;
+        }
+
+        rows.sort((a, b) => a["학생명"].localeCompare(b["학생명"]));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "전체회원명부");
+        XLSX.writeFile(wb, `수중운동_전체회원명부.xlsx`);
+      } catch (err) {
+        alert("회원 명부 엑셀 내보내기 오류: " + err.message);
+      }
+    }
+
+    // 24. 전체 초기화 (배치 삭제)
+    async function resetAllReservations() {
+      if (!confirm("⚠️ [경고] 등록된 모든 실시간 예약 데이터가 영구 삭제됩니다.\n계속하시겠습니까?")) return;
+      if (prompt("확인을 위해 '예약초기화'를 입력하세요:") !== "예약초기화") return;
+
+      try {
+        const snap = await db.collection("reservations").get();
+        const batch = db.batch();
+        snap.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        alert("모든 예약 데이터가 초기화되었습니다.");
+      } catch (err) {
+        alert("초기화 실패: " + err.message);
+      }
+    }
+
+    async function resetAllMembers() {
+      if (!confirm("⚠️ [경고] 등록된 모든 회원 명부 데이터가 영구 삭제됩니다.\n계속하시겠습니까?")) return;
+      if (prompt("확인을 위해 '회원초기화'를 입력하세요:") !== "회원초기화") return;
+
+      try {
+        const snap = await db.collection("members").get();
+        const batch = db.batch();
+        snap.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        alert("모든 회원 데이터가 초기화되었습니다.");
+        loadAdminMembers();
+      } catch (err) {
+        alert("초기화 실패: " + err.message);
+      }
     }
   </script>
 </body>
