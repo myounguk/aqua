@@ -36,8 +36,11 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    input[type="date"] { max-width: 100%; min-width: 0; -webkit-appearance: none; }
     .note-chip.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: 700; }
     .weekday-btn.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: bold; }
+    .block-reason-chip.active { background-color: #e11d48 !important; color: #ffffff !important; border-color: #e11d48 !important; font-weight: 700; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
@@ -439,76 +442,90 @@
         </div>
       </div>
 
-      <!-- 탭 3: 휴무일 / 예약 마감일 설정 (단일 + 다중/기간 일괄 선택 지원) -->
+      <!-- 탭 3: 휴무일 / 예약 마감일 설정 (개선된 레이아웃 + 사유 칩 선택형) -->
       <div id="adminTabBlockedDates" class="hidden space-y-3">
-        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3.5 text-xs">
-          <div class="flex items-center justify-between">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-4 text-xs">
+          
+          <!-- 헤더: 타이틀과 모드 전환 버튼을 줄바꿈 없이 2단으로 널찍하게 배치 -->
+          <div class="space-y-2.5 pb-3 border-b border-slate-100">
             <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-              <span>⛔</span> 강습 휴무일 / 예약 불가일 지정
+              <span>⛔</span> <span>강습 휴무일 / 예약 차단 설정</span>
             </div>
-            <!-- 모드 전환 탭 -->
-            <div class="flex bg-slate-100 p-0.5 rounded-xl gap-1 text-[11px]">
-              <button type="button" id="btnModeSingle" onclick="switchBlockMode('single')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold transition">
+            <!-- 모드 전환 세그먼트 버튼 -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl gap-1 text-xs">
+              <button type="button" id="btnModeSingle" onclick="switchBlockMode('single')" class="py-2 rounded-xl bg-blue-600 text-white font-bold transition text-center shadow-sm">
                 하루 선택
               </button>
-              <button type="button" id="btnModeRange" onclick="switchBlockMode('range')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition">
-                기간/여러 날 일괄
+              <button type="button" id="btnModeRange" onclick="switchBlockMode('range')" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold transition text-center">
+                기간 / 여러 날 일괄
               </button>
             </div>
           </div>
 
-          <form onsubmit="handleAddBlockedDate(event)" class="space-y-3 pt-1">
+          <form onsubmit="handleAddBlockedDate(event)" class="space-y-3.5">
             
             <!-- 모드 1: 단일 하루 선택 -->
-            <div id="blockModeSingleBox" class="space-y-2">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">차단할 특정 날짜 *</label>
-                <input type="date" id="blockDateSingle" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div id="blockModeSingleBox" class="space-y-1.5">
+              <label class="block font-semibold text-slate-600">차단할 특정 날짜 *</label>
+              <div class="w-full min-w-0">
+                <input type="date" id="blockDateSingle" class="w-full min-w-0 box-border px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
               </div>
             </div>
 
             <!-- 모드 2: 기간 및 요일 일괄 선택 -->
             <div id="blockModeRangeBox" class="hidden space-y-3">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
+              <!-- 시작일/종료일 그리드 (아이폰 오버플로우 원천 방지) -->
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <div class="min-w-0">
                   <label class="block font-semibold text-slate-600 mb-1">시작일 *</label>
-                  <input type="date" id="blockDateStart" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" id="blockDateStart" class="w-full min-w-0 box-border px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block font-semibold text-slate-600 mb-1">종료일 *</label>
-                  <input type="date" id="blockDateEnd" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" id="blockDateEnd" class="w-full min-w-0 box-border px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
                 </div>
               </div>
 
               <!-- 요일 선택 칩 -->
               <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between text-[11px]">
-                  <span class="font-bold text-slate-700">적용할 요일 선택</span>
-                  <div class="space-x-1">
-                    <button type="button" onclick="setWeekdayPreset('weekdays')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-blue-600">평일(월~금)</button>
-                    <button type="button" onclick="setWeekdayPreset('weekend')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-blue-600">주말(토/일)</button>
-                    <button type="button" onclick="setWeekdayPreset('all')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-blue-600">매일</button>
+                  <span class="font-bold text-slate-700">적용할 요일</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setWeekdayPreset('weekdays')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 font-medium">평일(월~금)</button>
+                    <button type="button" onclick="setWeekdayPreset('weekend')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 font-medium">주말(토/일)</button>
+                    <button type="button" onclick="setWeekdayPreset('all')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 font-medium">매일</button>
                   </div>
                 </div>
                 <div class="grid grid-cols-7 gap-1">
-                  <button type="button" onclick="toggleWeekdayChip(1)" id="wdBtn_1" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">월</button>
-                  <button type="button" onclick="toggleWeekdayChip(2)" id="wdBtn_2" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">화</button>
-                  <button type="button" onclick="toggleWeekdayChip(3)" id="wdBtn_3" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">수</button>
-                  <button type="button" onclick="toggleWeekdayChip(4)" id="wdBtn_4" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">목</button>
-                  <button type="button" onclick="toggleWeekdayChip(5)" id="wdBtn_5" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">금</button>
-                  <button type="button" onclick="toggleWeekdayChip(6)" id="wdBtn_6" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold text-blue-600">토</button>
-                  <button type="button" onclick="toggleWeekdayChip(0)" id="wdBtn_0" class="weekday-btn active py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold text-red-600">일</button>
+                  <button type="button" onclick="toggleWeekdayChip(1)" id="wdBtn_1" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">월</button>
+                  <button type="button" onclick="toggleWeekdayChip(2)" id="wdBtn_2" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">화</button>
+                  <button type="button" onclick="toggleWeekdayChip(3)" id="wdBtn_3" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">수</button>
+                  <button type="button" onclick="toggleWeekdayChip(4)" id="wdBtn_4" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">목</button>
+                  <button type="button" onclick="toggleWeekdayChip(5)" id="wdBtn_5" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">금</button>
+                  <button type="button" onclick="toggleWeekdayChip(6)" id="wdBtn_6" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-blue-600 text-xs font-semibold">토</button>
+                  <button type="button" onclick="toggleWeekdayChip(0)" id="wdBtn_0" class="weekday-btn active py-2 rounded-xl border border-slate-200 bg-white text-rose-600 text-xs font-semibold">일</button>
                 </div>
               </div>
             </div>
 
-            <!-- 휴무 사유 입력 -->
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">휴무 / 차단 사유 *</label>
-              <input type="text" id="blockReasonInput" required placeholder="예: 센터 정기휴무, 수영장 점검, 강사 출장" value="센터 정기휴무" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <!-- 휴무 사유 선택 (대학강의, 기상악화, 학회세미나, 시설점검, 기타 선택형) -->
+            <div class="space-y-1.5">
+              <label class="block font-semibold text-slate-600">휴무 / 차단 사유 선택 *</label>
+              
+              <!-- 사유 선택형 칩 -->
+              <div class="flex flex-wrap gap-1.5 mb-1.5">
+                <button type="button" onclick="selectBlockReason('대학강의')" class="block-reason-chip active px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="대학강의">대학강의</button>
+                <button type="button" onclick="selectBlockReason('기상악화')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="기상악화">기상악화</button>
+                <button type="button" onclick="selectBlockReason('학회세미나')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="학회세미나">학회세미나</button>
+                <button type="button" onclick="selectBlockReason('시설점검')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="시설점검">시설점검</button>
+                <button type="button" onclick="selectBlockReason('기타')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="기타">기타 (직접 입력)</button>
+              </div>
+
+              <!-- 선택된 내용이 들어가는 텍스트 필드 -->
+              <input type="text" id="blockReasonInput" required placeholder="휴무 사유를 선택하거나 입력하세요." value="대학강의" class="w-full min-w-0 box-border px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
             </div>
 
-            <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+            <button type="submit" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-1.5 text-xs">
               <span>🚫 선택한 일정 예약 일괄 차단하기</span>
             </button>
           </form>
@@ -526,7 +543,7 @@
             </button>
           </div>
           <div class="overflow-x-auto max-h-80 overflow-y-auto">
-            <table class="w-full text-left border-collapse min-w-[400px]">
+            <table class="w-full text-left border-collapse min-w-[360px]">
               <thead>
                 <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100 sticky top-0">
                   <th class="p-3 text-center whitespace-nowrap">차단 날짜</th>
@@ -633,7 +650,7 @@ https://myounguk.github.io/aqua/
     let blockedDatesMap = {};
     let blockMode = 'single'; // 'single' | 'range'
     let selectedWeekdays = [0, 1, 2, 3, 4, 5, 6]; // 0: 일 ~ 6: 토
-    const ADMIN_PIN = "1234";
+    const ADMIN_PIN = "0124";
 
     // 4. 초기화 및 진입점
     document.addEventListener("DOMContentLoaded", async () => {
@@ -732,7 +749,7 @@ https://myounguk.github.io/aqua/
       return phoneStr;
     }
 
-    // 7. 휴무일 관리 로직 (단일 & 다중/기간 일괄 차단)
+    // 7. 휴무일 관리 및 사유 칩 선택 로직
     function switchBlockMode(mode) {
       blockMode = mode;
       const singleBox = document.getElementById("blockModeSingleBox");
@@ -743,13 +760,36 @@ https://myounguk.github.io/aqua/
       if (mode === 'single') {
         singleBox.classList.remove("hidden");
         rangeBox.classList.add("hidden");
-        btnSingle.className = "px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold transition";
-        btnRange.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition";
+        btnSingle.className = "py-2 rounded-xl bg-blue-600 text-white font-bold transition text-center shadow-sm";
+        btnRange.className = "py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold transition text-center";
       } else {
         singleBox.classList.add("hidden");
         rangeBox.classList.remove("hidden");
-        btnRange.className = "px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold transition";
-        btnSingle.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition";
+        btnRange.className = "py-2 rounded-xl bg-blue-600 text-white font-bold transition text-center shadow-sm";
+        btnSingle.className = "py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold transition text-center";
+      }
+    }
+
+    function selectBlockReason(reason) {
+      const input = document.getElementById("blockReasonInput");
+      const chips = document.querySelectorAll(".block-reason-chip");
+
+      chips.forEach(c => {
+        if (c.getAttribute("data-reason") === reason) {
+          c.classList.add("active");
+        } else {
+          c.classList.remove("active");
+        }
+      });
+
+      if (input) {
+        if (reason === "기타") {
+          input.value = "";
+          input.placeholder = "직접 휴무 사유를 작성해주세요.";
+          input.focus();
+        } else {
+          input.value = reason;
+        }
       }
     }
 
@@ -798,7 +838,7 @@ https://myounguk.github.io/aqua/
 
     async function handleAddBlockedDate(e) {
       e.preventDefault();
-      const reasonVal = document.getElementById("blockReasonInput").value.trim() || "센터 정기휴무";
+      const reasonVal = document.getElementById("blockReasonInput").value.trim() || "대학강의";
       let targetDates = [];
 
       if (blockMode === 'single') {
