@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수중운동 1:1 맞춤 예약</title>
+    <!-- Tailwind CSS (디자인) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDK (v10 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        .selected-program {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+            color: #1d4ed8 !important;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+        .sold-out {
+            background-color: #f3f4f6 !important;
+            border-color: #e5e7eb !important;
+            opacity: 0.6;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex justify-center min-h-screen py-4 sm:py-8">
+
+    <div class="w-full max-w-lg bg-white shadow-xl rounded-2xl p-6 sm:p-8">
+        
+        <!-- 헤더 -->
+        <header class="text-center mb-6 border-b pb-4">
+            <span class="bg-blue-100 text-blue-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full">
+                스포츠바우처 / 장애인스포츠 (1:1 개별 맞춤)
+            </span>
+            <h1 class="text-2xl font-black text-gray-800 mt-3">수중운동 실시간 예약</h1>
+            <p class="text-gray-500 text-sm mt-1">1:1 맞춤 수업으로 <b>타임당 1명</b>만 선착순 예약됩니다.</p>
+        </header>
+
+        <form id="reservationForm" class="space-y-6">
+            
+            <!-- 1. 날짜 선택 -->
+            <div>
+                <label class="block text-base font-bold text-gray-800 mb-2">1. 예약 날짜 선택</label>
+                <input type="date" id="dateInput" required 
+                    class="w-full p-3.5 border-2 border-gray-300 rounded-xl text-lg font-semibold focus:outline-none focus:border-blue-600">
+            </div>
+
+            <!-- 2. 프로그램 선택 (실시간 마감 연동) -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-base font-bold text-gray-800">2. 프로그램 및 시간 선택</label>
+                    <span id="loadingText" class="text-xs text-blue-600 font-semibold animate-pulse">실시간 정원 확인 중...</span>
+                </div>
+
+                <div class="space-y-3" id="programList">
+                    
+                    <!-- 1) 수중재활 오전 -->
+                    <button type="button" data-program="수중(재활)운동 - 오전" 
+                        class="program-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left flex justify-between items-center transition hover:border-blue-400">
+                        <div>
+                            <div class="text-base font-bold text-gray-800">수중(재활)운동 (오전)</div>
+                            <div class="text-xs text-gray-500 mt-0.5">10:00 ~ 11:50 (110분)</div>
+                        </div>
+                        <span class="status-badge bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md">예약가능 (1명)</span>
+                    </button>
+
+                    <!-- 2) 수중재활 오후 -->
+                    <button type="button" data-program="수중(재활)운동 - 오후" 
+                        class="program-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left flex justify-between items-center transition hover:border-blue-400">
+                        <div>
+                            <div class="text-base font-bold text-gray-800">수중(재활)운동 (오후)</div>
+                            <div class="text-xs text-gray-500 mt-0.5">14:00 ~ 15:50 (110분)</div>
+                        </div>
+                        <span class="status-badge bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md">예약가능 (1명)</span>
+                    </button>
+
+                    <!-- 3) 스킨스쿠버 오전 -->
+                    <button type="button" data-program="수중운동(스킨스쿠버 해양) - 오전" 
+                        class="program-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left flex justify-between items-center transition hover:border-blue-400">
+                        <div>
+                            <div class="text-base font-bold text-gray-800">수중운동(스킨스쿠버) (오전)</div>
+                            <div class="text-xs text-gray-500 mt-0.5">10:00 ~ 11:50 (110분)</div>
+                        </div>
+                        <span class="status-badge bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md">예약가능 (1명)</span>
+                    </button>
+
+                    <!-- 4) 스킨스쿠버 오후 -->
+                    <button type="button" data-program="수중운동(스킨스쿠버 해양) - 오후" 
+                        class="program-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left flex justify-between items-center transition hover:border-blue-400">
+                        <div>
+                            <div class="text-base font-bold text-gray-800">수중운동(스킨스쿠버) (오후)</div>
+                            <div class="text-xs text-gray-500 mt-0.5">14:00 ~ 15:50 (110분)</div>
+                        </div>
+                        <span class="status-badge bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md">예약가능 (1명)</span>
+                    </button>
+                </div>
+                <input type="hidden" id="selectedProgram" required>
+            </div>
+
+            <!-- 3. 이용권 구분 -->
+            <div>
+                <label class="block text-base font-bold text-gray-800 mb-2">3. 바우처 / 결제 방식</label>
+                <select id="voucherType" class="w-full p-3.5 border-2 border-gray-300 rounded-xl text-base bg-white focus:outline-none focus:border-blue-600">
+                    <option value="장애인스포츠강좌이용권">장애인스포츠강좌이용권 (바우처)</option>
+                    <option value="스포츠강좌이용권(일반)">스포츠강좌이용권 (일반)</option>
+                    <option value="일반 참가">일반 참가 (현장결제)</option>
+                </select>
+            </div>
+
+            <!-- 4. 인적사항 입력 -->
+            <div class="space-y-3">
+                <label class="block text-base font-bold text-gray-800">4. 신청자 정보</label>
+                
+                <div>
+                    <input type="text" id="userName" placeholder="참가자 성명 (예: 홍길동)" required
+                        class="w-full p-3.5 border-2 border-gray-300 rounded-xl text-base focus:border-blue-600 outline-none">
+                </div>
+
+                <div>
+                    <input type="tel" id="userPhone" placeholder="보호자/본인 연락처 (예: 010-1234-5678)" required
+                        class="w-full p-3.5 border-2 border-gray-300 rounded-xl text-base focus:border-blue-600 outline-none">
+                </div>
+
+                <div>
+                    <textarea id="userNote" rows="2" placeholder="특이사항(장애유형, 거동상태, 휠체어 여부 등)"
+                        class="w-full p-3.5 border-2 border-gray-300 rounded-xl text-base focus:border-blue-600 outline-none"></textarea>
+                </div>
+            </div>
+
+            <!-- 안내 배너 -->
+            <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl text-xs sm:text-sm text-blue-800 leading-relaxed">
+                ℹ️ <b>이용 안내:</b> 1:1 강습 특성상 당일 취소가 어려우니 일정을 꼭 확인해 주세요. 바우처 카드 결제는 당일 현장에서 진행됩니다.
+            </div>
+
+            <!-- 제출 버튼 -->
+            <button type="submit" id="submitBtn"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-lg py-4 rounded-xl shadow-lg transition duration-200 flex justify-center items-center">
+                <span>예약 완료하기</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- 스크립트: Firebase 연동 및 실시간 제어 -->
+    <script>
+        // 1. Firebase 초기화
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYUPD866jEhz00UqFN7qdiWW1uo-fsCyQ",
+            authDomain: "aqua-reservation.firebaseapp.com",
+            projectId: "aqua-reservation",
+            storageBucket: "aqua-reservation.firebasestorage.app",
+            messagingSenderId: "258034400744",
+            appId: "1:258034400744:web:3d85fe930922711676f85d",
+            measurementId: "G-9H951SCVL0"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // 2. 날짜 기본값 설정 (오늘 이후만 선택 가능)
+        const dateInput = document.getElementById('dateInput');
+        const todayStr = new Date().toISOString().split('T')[0];
+        dateInput.min = todayStr;
+        dateInput.value = todayStr;
+
+        let unsubscribe = null; // 실시간 리스너 해제용
+
+        // 3. 날짜 변경 시 해당 날짜의 실시간 예약 현황 조회
+        function listenToReservations(date) {
+            document.getElementById('loadingText').innerText = "정원 확인 중...";
+            
+            // 기존 구독 해제
+            if (unsubscribe) unsubscribe();
+
+            // Firestore 실시간 감시 (해당 날짜에 'confirmed' 상태인 예약들)
+            unsubscribe = db.collection('reservations')
+                .where('date', '==', date)
+                .where('status', '==', 'confirmed')
+                .onSnapshot((snapshot) => {
+                    document.getElementById('loadingText').innerText = "● 실시간 연동됨";
+
+                    const bookedPrograms = [];
+                    snapshot.forEach(doc => {
+                        bookedPrograms.push(doc.data().programName);
+                    });
+
+                    // UI 업데이트 (버튼 마감 처리)
+                    const buttons = document.querySelectorAll('.program-btn');
+                    buttons.forEach(btn => {
+                        const pName = btn.getAttribute('data-program');
+                        const badge = btn.querySelector('.status-badge');
+
+                        if (bookedPrograms.includes(pName)) {
+                            // 마감 상태
+                            btn.classList.add('sold-out');
+                            btn.classList.remove('selected-program');
+                            btn.disabled = true;
+                            badge.className = "status-badge bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-md";
+                            badge.innerText = "예약 마감";
+                            
+                            // 만약 방금 마감된 걸 내가 선택하고 있었다면 선택 취소
+                            if (document.getElementById('selectedProgram').value === pName) {
+                                document.getElementById('selectedProgram').value = '';
+                            }
+                        } else {
+                            // 예약 가능 상태
+                            btn.classList.remove('sold-out');
+                            btn.disabled = false;
+                            badge.className = "status-badge bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md";
+                            badge.innerText = "예약가능 (1명)";
+                        }
+                    });
+                }, (error) => {
+                    console.error("데이터 조회 오류:", error);
+                    alert("데이터를 불러오지 못했습니다. Firestore 보안 규칙을 확인해주세요.");
+                });
+        }
+
+        // 초기 로딩 시 오늘 날짜로 실행
+        listenToReservations(todayStr);
+
+        // 날짜 변경 이벤트
+        dateInput.addEventListener('change', (e) => {
+            document.getElementById('selectedProgram').value = '';
+            document.querySelectorAll('.program-btn').forEach(btn => btn.classList.remove('selected-program'));
+            listenToReservations(e.target.value);
+        });
+
+        // 프로그램 버튼 클릭 이벤트
+        document.querySelectorAll('.program-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.disabled) return;
+
+                document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
+                this.classList.add('selected-program');
+                document.getElementById('selectedProgram').value = this.getAttribute('data-program');
+            });
+        });
+
+        // 4. 예약 폼 제출 (Firestore에 데이터 저장)
+        document.getElementById('reservationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const programName = document.getElementById('selectedProgram').value;
+            if (!programName) {
+                alert('희망하시는 프로그램을 선택해주세요.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "예약 등록 중...";
+
+            const newReservation = {
+                date: document.getElementById('dateInput').value,
+                programName: programName,
+                voucherType: document.getElementById('voucherType').value,
+                userName: document.getElementById('userName').value.trim(),
+                userPhone: document.getElementById('userPhone').value.trim(),
+                userNote: document.getElementById('userNote').value.trim(),
+                status: 'confirmed',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                // 1:1 중복 예약 방지를 위해 마지막으로 한 번 더 확인 후 저장
+                const checkExist = await db.collection('reservations')
+                    .where('date', '==', newReservation.date)
+                    .where('programName', '==', newReservation.programName)
+                    .where('status', '==', 'confirmed')
+                    .get();
+
+                if (!checkExist.empty) {
+                    alert('죄송합니다! 방금 다른 고객님께서 먼저 예약을 완료하셨습니다.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "예약 완료하기";
+                    return;
+                }
+
+                // DB에 저장
+                await db.collection('reservations').add(newReservation);
+
+                alert(`🎉 [예약 완료]\n\n날짜: ${newReservation.date}\n프로그램: ${newReservation.programName}\n성명: ${newReservation.userName}\n\n예약이 정상적으로 접수되었습니다.`);
+                
+                // 폼 초기화
+                document.getElementById('userName').value = '';
+                document.getElementById('userPhone').value = '';
+                document.getElementById('userNote').value = '';
+                document.getElementById('selectedProgram').value = '';
+                document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('selected-program'));
+
+            } catch (error) {
+                console.error("예약 오류:", error);
+                alert("예약 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "예약 완료하기";
+            }
+        });
+    </script>
+</body>
+</html>
