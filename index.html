@@ -93,8 +93,8 @@
           <span>ℹ️</span> 이용 안내 및 운영 원칙
         </div>
         <p>• <b>스포츠강좌이용권</b> 및 <b>장애인스포츠강좌이용권</b> 전용 예약 시스템입니다.</p>
-        <p>• <b>1:1 맞춤 집중수업</b>과 친구/또래와 함께하는 <b>1:3 소그룹 레슨</b>을 자유롭게 선택할 수 있습니다.</p>
-        <p>• 소그룹의 경우 먼저 신청한 친구의 슬롯에 <b>[함께 참여하기]</b>로 최대 3명까지 예약 가능합니다.</p>
+        <p>• 보다 많은 회원의 참여를 위해 <b>1인당 하루에 1개 강습</b>만 예약하실 수 있습니다.</p>
+        <p>• <b>1:1 맞춤 집중수업</b>과 친구/또래와 함께하는 <b>1:3 소그룹 레슨</b>을 선택할 수 있습니다.</p>
       </div>
     </section>
 
@@ -242,7 +242,7 @@
       </div>
     </section>
 
-    <!-- 5. 실시간 예약 신청 화면 (회원 로그인 후 - 1:1 및 1:3 소그룹 지원) -->
+    <!-- 5. 실시간 예약 신청 화면 (회원 로그인 후) -->
     <section id="viewBooking" class="hidden space-y-4">
       
       <!-- 내 프로필 간략 요약 카드 -->
@@ -275,7 +275,7 @@
         </div>
       </div>
 
-      <!-- ⛔ 휴무일 / 예약 마감일 차단 안내 카드 (휴무일 선택 시 노출) -->
+      <!-- ⛔ 휴무일 / 예약 마감일 차단 안내 카드 -->
       <div id="blockedDateAlertBox" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 text-center space-y-2">
         <div class="text-3xl">🚫</div>
         <h3 class="font-bold text-rose-800 text-base">강습 예약 불가 안내</h3>
@@ -284,11 +284,19 @@
         </p>
       </div>
 
-      <!-- 2. 프로그램 및 시간 선택 (1:1 및 1:3 소그룹 동반 지원) -->
+      <!-- 2. 프로그램 및 시간 선택 (1일 1강습 제약 적용) -->
       <div id="programSectionWrapper" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3">
         <div class="flex items-center justify-between mb-1">
           <label class="font-bold text-slate-800 text-sm">2. 강습 프로그램 선택</label>
-          <span class="text-[11px] text-slate-400">시간 터치하여 선택</span>
+          <span class="text-[11px] font-semibold text-blue-600">1일 1강습 원칙</span>
+        </div>
+
+        <!-- 오늘 이미 예약이 있는 경우 상단 알림 배너 -->
+        <div id="alreadyBookedTodayNotice" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span>ℹ️</span>
+            <span>선택하신 날짜에 이미 예약된 강습이 있습니다.</span>
+          </div>
         </div>
         
         <!-- 실시간 슬롯 목록 -->
@@ -296,7 +304,7 @@
           <!-- JS 동적 렌더링 -->
         </div>
 
-        <!-- 2-1. 수업 방식 선택 카드 (프로그램 선택 시 동적 표시) -->
+        <!-- 2-1. 수업 방식 선택 카드 (1:1 vs 1:3) -->
         <div id="lessonTypeWrapper" class="hidden mt-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
           <div class="text-xs font-bold text-slate-800 flex items-center justify-between">
             <span>✨ 희망 수업 방식 선택</span>
@@ -365,7 +373,6 @@
           <span class="text-[11px] text-slate-400">필요시 선택</span>
         </div>
 
-        <!-- 지도강사 참고 태그 버튼 목록 -->
         <div class="flex flex-wrap gap-2 mb-2.5">
           <button type="button" onclick="toggleNoteChip('수중놀이')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수중놀이">수중놀이</button>
           <button type="button" onclick="toggleNoteChip('수중운동')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수중운동">수중운동</button>
@@ -495,7 +502,6 @@
       <div id="adminTabBlockedDates" class="hidden space-y-3">
         <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-4 text-xs">
           
-          <!-- 헤더: 타이틀과 모드 전환 버튼 -->
           <div class="space-y-2.5 pb-3 border-b border-slate-100">
             <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
               <span>⛔</span> <span>강습 휴무일 / 예약 차단 설정</span>
@@ -512,7 +518,6 @@
 
           <form onsubmit="handleAddBlockedDate(event)" class="space-y-3.5">
             
-            <!-- 모드 1: 단일 하루 선택 -->
             <div id="blockModeSingleBox" class="space-y-1.5">
               <label class="block font-semibold text-slate-600">차단할 특정 날짜 *</label>
               <div class="w-full min-w-0">
@@ -520,7 +525,6 @@
               </div>
             </div>
 
-            <!-- 모드 2: 기간 및 요일 일괄 선택 -->
             <div id="blockModeRangeBox" class="hidden space-y-3">
               <div class="grid grid-cols-2 gap-2 w-full">
                 <div class="min-w-0">
@@ -533,7 +537,6 @@
                 </div>
               </div>
 
-              <!-- 요일 선택 칩 -->
               <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between text-[11px]">
                   <span class="font-bold text-slate-700">적용할 요일</span>
@@ -555,7 +558,6 @@
               </div>
             </div>
 
-            <!-- 휴무 사유 선택 -->
             <div class="space-y-1.5">
               <label class="block font-semibold text-slate-600">휴무 / 차단 사유 선택 *</label>
               
@@ -576,7 +578,6 @@
           </form>
         </div>
 
-        <!-- 등록된 휴무일 목록 -->
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -636,7 +637,7 @@ https://myounguk.github.io/aqua/
 ■ 예약 방법 안내
 1. 위 링크 접속 후 [회원 등록하기] (최초 1회만 등록)
    * 기존 등록 회원은 [기존 회원 조회] 선택
-2. 예약 날짜 선택
+2. 예약 날짜 선택 (1인 1일 1강습)
 3. 원하는 프로그램 및 시간 선택
 4. [1:1 단독] 또는 [1:3 소그룹] 선택 후 [예약 확정] 클릭!
 
@@ -698,11 +699,11 @@ https://myounguk.github.io/aqua/
     let selectedNoteTag = "";
     let reservationsForSelectedDate = [];
     let blockedDatesMap = {};
-    let blockMode = 'single'; // 'single' | 'range'
+    let blockMode = 'single';
     let selectedWeekdays = [0, 1, 2, 3, 4, 5, 6];
     const ADMIN_PIN = "1234";
 
-    // 이름 마스킹 유틸리티 (홍길동 -> 홍*동, 김철 -> 김*, 남궁민수 -> 남**수)
+    // 이름 마스킹 유틸리티
     function maskStudentName(name) {
       if (!name) return "회원";
       name = name.trim();
@@ -1259,16 +1260,31 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 13. 프로그램 슬롯 UI 렌더링 (1:1 및 1:3 소그룹 상태 및 마스킹 이름 지원)
+    // 13. 프로그램 슬롯 UI 렌더링 (1일 1강습 제약 및 취소 버튼 연동)
     function renderProgramSlots() {
       const container = document.getElementById("programSlotsContainer");
+      const todayNotice = document.getElementById("alreadyBookedTodayNotice");
+      const btnSubmit = document.getElementById("btnSubmitReservation");
       if (!container) return;
       container.innerHTML = "";
+
+      // 현재 회원이 해당 날짜에 이미 예약한 내역이 있는지 확인
+      const myBookingOnDate = currentUser 
+        ? reservationsForSelectedDate.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName)
+        : null;
+
+      if (myBookingOnDate) {
+        if (todayNotice) todayNotice.classList.remove("hidden");
+        if (btnSubmit) btnSubmit.classList.add("hidden");
+      } else {
+        if (todayNotice) todayNotice.classList.add("hidden");
+        if (btnSubmit) btnSubmit.classList.remove("hidden");
+      }
 
       PROGRAMS.forEach(prog => {
         const slotBookings = reservationsForSelectedDate.filter(r => r.programId === prog.id);
         const count = slotBookings.length;
-        const isMyBooking = currentUser && slotBookings.some(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
+        const isMyBookingThisSlot = myBookingOnDate && (myBookingOnDate.programId === prog.id);
         const isSelected = (selectedProgramId === prog.id);
 
         let isGroup = false;
@@ -1291,10 +1307,17 @@ https://myounguk.github.io/aqua/
         let groupMembersHtml = '';
         let isClickable = true;
 
-        if (isMyBooking) {
-          const myB = slotBookings.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
-          const typeStr = myB && myB.lessonType === 'group' ? `1:3 소그룹 (${count}/3)` : '1:1 단독';
-          statusBadge = `<span class="shrink-0 text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg whitespace-nowrap">⭐ 내 예약 [${typeStr}]</span>`;
+        if (isMyBookingThisSlot) {
+          const typeStr = myBookingOnDate.lessonType === 'group' ? `1:3 소그룹 (${count}/3)` : '1:1 단독';
+          statusBadge = `
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg whitespace-nowrap">⭐ 내 예약 [${typeStr}]</span>
+              <button onclick="event.stopPropagation(); cancelReservation('${myBookingOnDate.id}', '${myBookingOnDate.date}', '${myBookingOnDate.programName}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-[11px] whitespace-nowrap transition">
+                예약 취소
+              </button>
+            </div>
+          `;
+          isClickable = false;
         } else if (count === 0) {
           statusBadge = `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg whitespace-nowrap ${isSelected ? 'bg-blue-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">🟢 예약가능 (1:1/1:3)</span>`;
         } else if (isOneOnOne) {
@@ -1324,10 +1347,10 @@ https://myounguk.github.io/aqua/
 
         const div = document.createElement("div");
         div.className = `p-3.5 sm:p-4 rounded-2xl border transition select-none ${
-          !isClickable
-            ? 'bg-slate-100/70 border-slate-200 opacity-60 cursor-not-allowed'
-            : (isMyBooking
-                ? 'bg-blue-50/80 border-blue-300 ring-2 ring-blue-500 cursor-pointer'
+          isMyBookingThisSlot
+            ? 'bg-blue-50/90 border-blue-300 ring-2 ring-blue-500'
+            : (!isClickable
+                ? 'bg-slate-100/70 border-slate-200 opacity-60 cursor-not-allowed'
                 : (isSelected
                     ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500 cursor-pointer'
                     : 'bg-white border-slate-200 hover:border-blue-300 cursor-pointer'))
@@ -1350,8 +1373,16 @@ https://myounguk.github.io/aqua/
           ${groupMembersHtml}
         `;
 
-        if (isClickable && !isMyBooking) {
+        if (!isMyBookingThisSlot) {
           div.onclick = () => {
+            // 다른 강습을 누를 때 이미 오늘 예약이 있는지 검증
+            if (myBookingOnDate) {
+              alert(`하루에 1개 강습만 예약하실 수 있습니다.\n\n다른 시간대로 변경하시려면 현재 예약된 [${myBookingOnDate.programName}] 강습을 먼저 취소해주세요.`);
+              return;
+            }
+
+            if (!isClickable) return;
+
             if (selectedProgramId === prog.id) {
               selectedProgramId = null;
             } else {
@@ -1369,7 +1400,7 @@ https://myounguk.github.io/aqua/
       updateLessonTypeOptions();
     }
 
-    // 14. 수업 방식(1:1 vs 1:3 소그룹) 선택 컨트롤 업데이트
+    // 14. 수업 방식(1:1 vs 1:3) 옵션 업데이트
     function updateLessonTypeOptions() {
       const wrap = document.getElementById("lessonTypeWrapper");
       const choiceArea = document.getElementById("lessonTypeChoiceArea");
@@ -1386,13 +1417,11 @@ https://myounguk.github.io/aqua/
       const slotBookings = reservationsForSelectedDate.filter(r => r.programId === selectedProgramId);
 
       if (slotBookings.length === 0) {
-        // 완전 빈 슬롯: 회원이 1:1 또는 1:3을 직접 선택 가능
         choiceArea.classList.remove("hidden");
         joinedArea.classList.add("hidden");
         subText.innerText = "수업 형태를 선택해주세요";
         setLessonType(selectedLessonType || "one_on_one");
       } else {
-        // 기존 1:3 소그룹에 참여하는 경우
         selectedLessonType = "group";
         choiceArea.classList.add("hidden");
         joinedArea.classList.remove("hidden");
@@ -1434,7 +1463,6 @@ https://myounguk.github.io/aqua/
 
         const slotBookings = reservationsForSelectedDate.filter(r => r.programId === selectedProgramId);
         if (slotBookings.length > 0) {
-          // 기존 소그룹의 장소로 고정
           const fixedLoc = slotBookings[0].location || "수영장";
           selectedScubaLocation = fixedLoc;
           btnGroup.classList.add("hidden");
@@ -1494,7 +1522,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 17. 실시간 예약 신청 제출 (1:1 및 1:3 소그룹 검증 포함)
+    // 17. 실시간 예약 신청 제출 (1일 1강습 엄격 검증)
     async function submitReservation() {
       if (!currentUser) {
         alert("회원 정보를 먼저 등록하거나 조회해주세요.");
@@ -1521,35 +1549,32 @@ https://myounguk.github.io/aqua/
       const noteText = document.getElementById("noteInput").value.trim() || selectedNoteTag || "없음";
 
       try {
-        // 최신 예약 내역 확인
-        const snap = await db.collection("reservations")
-          .where("date", "==", dateVal)
-          .where("programId", "==", selectedProgramId)
-          .get();
+        // [핵심] 해당 날짜에 회원의 기존 예약이 존재하는지 전체 검사 (1일 1강습 제한)
+        const snapAllDay = await db.collection("reservations").where("date", "==", dateVal).get();
+        const allDayBookings = [];
+        snapAllDay.forEach(d => allDayBookings.push({ id: d.id, ...d.data() }));
 
-        const latestBookings = [];
-        snap.forEach(d => latestBookings.push({ id: d.id, ...d.data() }));
-
-        // 중복 예약 확인
-        const alreadyMe = latestBookings.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
-        if (alreadyMe) {
-          alert("이미 해당 시간에 회원님의 예약이 등록되어 있습니다.");
+        const alreadyToday = allDayBookings.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
+        if (alreadyToday) {
+          alert(`이미 해당 날짜(${dateVal})에 [${alreadyToday.programName}] 강습이 예약되어 있습니다.\n\n스포츠바우처 규정상 1일 1강습만 예약 가능합니다.\n시간 변경을 원하시면 기존 예약을 취소 후 다시 신청해주세요.`);
           onDateChange();
           return;
         }
 
+        // 해당 슬롯 인원/모드 검증
+        const slotBookings = allDayBookings.filter(r => r.programId === selectedProgramId);
         let finalLessonType = selectedLessonType || "one_on_one";
         let location = "전용수영장";
         let classTime = prog.defaultTime;
 
-        if (latestBookings.length > 0) {
-          const first = latestBookings[0];
+        if (slotBookings.length > 0) {
+          const first = slotBookings[0];
           if (first.lessonType !== 'group') {
             alert("죄송합니다. 해당 시간대는 이미 1:1 단독 집중수업으로 마감되었습니다.");
             onDateChange();
             return;
           }
-          if (latestBookings.length >= 3) {
+          if (slotBookings.length >= 3) {
             alert("죄송합니다. 해당 1:3 소그룹 레슨이 방금 전 정원(3명) 마감되었습니다.");
             onDateChange();
             return;
@@ -1649,7 +1674,7 @@ https://myounguk.github.io/aqua/
       if (!confirm(`[예약 취소]\n${rDate} [${pName}]\n예약을 정말로 취소하시겠습니까?`)) return;
       try {
         await db.collection("reservations").doc(docId).delete();
-        alert("예약이 취소되었습니다.");
+        alert("예약이 취소되었습니다. 이제 다른 시간대를 선택하실 수 있습니다.");
         onDateChange();
       } catch (err) {
         console.error(err);
