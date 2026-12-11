@@ -75,7 +75,6 @@
           <button onclick="showView('viewLogin')" class="w-full py-3.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition flex items-center justify-center gap-2">
             <span>🔍 기존 등록 회원 조회 / 예약하기</span>
           </button>
-          <!-- 카카오톡 예약 안내문 발송 버튼 -->
           <button onclick="openKakaoGuideModal()" class="w-full py-3 px-4 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.582-10 8c0 2.868 1.868 5.38 4.7 6.784-.207.773-.75 2.808-.86 3.238-.135.53.195.522.41.38.169-.112 2.695-1.83 3.774-2.568.647.094 1.309.146 1.976.146 5.523 0 10-3.582 10-8s-4.477-8-10-8z"/></svg>
             <span>💬 카카오톡으로 예약 설명서 보내기</span>
@@ -271,8 +270,17 @@
         </div>
       </div>
 
+      <!-- ⛔ 휴무일 / 예약 마감일 차단 안내 카드 (휴무일 선택 시 노출) -->
+      <div id="blockedDateAlertBox" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 text-center space-y-2">
+        <div class="text-3xl">🚫</div>
+        <h3 class="font-bold text-rose-800 text-base" id="blockedDateAlertTitle">예약 불가 안내</h3>
+        <p class="text-xs text-rose-700 leading-relaxed" id="blockedDateAlertReason">
+          해당 날짜는 센터 휴무 또는 강습 미운영일입니다.<br/>다른 날짜를 선택해주시기 바랍니다.
+        </p>
+      </div>
+
       <!-- 2. 프로그램 및 시간 선택 (1:1 강습 택1) -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
+      <div id="programSectionWrapper" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-3">
           <label class="font-bold text-slate-800 text-sm">2. 프로그램 및 시간 선택 (1:1 강습 / 택1)</label>
           <span class="text-[11px] text-slate-400">클릭하여 선택/해제</span>
@@ -299,7 +307,7 @@
       </div>
 
       <!-- 3. 지도교사 참고사항 -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
+      <div id="noteSectionWrapper" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2.5">
           <label class="font-bold text-slate-800 text-sm">3. 지도강사 참고사항 (1개 선택)</label>
           <span class="text-[11px] text-slate-400">필요시 선택</span>
@@ -320,7 +328,7 @@
       </div>
 
       <!-- 최종 예약 확정 버튼 -->
-      <button onclick="submitReservation()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-md transition text-base flex items-center justify-center gap-2">
+      <button id="btnSubmitReservation" onclick="submitReservation()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-md transition text-base flex items-center justify-center gap-2">
         <span>📅 선택한 일정으로 실시간 예약 확정하기</span>
       </button>
 
@@ -338,20 +346,23 @@
       <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-md flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold">관리자 통합 모드</h2>
-          <p class="text-xs text-slate-400">실시간 예약 및 바우처 쿠폰 관리</p>
+          <p class="text-xs text-slate-400">실시간 예약, 회원 및 휴무일 관리</p>
         </div>
         <button onclick="exitAdmin()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition border border-slate-700">
           관리자 종료
         </button>
       </div>
 
-      <!-- 탭 전환 -->
-      <div class="flex rounded-2xl bg-slate-200 p-1 text-xs font-bold">
-        <button id="tabBtnReservations" onclick="switchAdminTab('reservations')" class="flex-1 py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition">
-          예약 현황 관리
+      <!-- 관리자 3단 탭 전환 -->
+      <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-200 p-1 text-xs font-bold text-center">
+        <button id="tabBtnReservations" onclick="switchAdminTab('reservations')" class="py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition">
+          예약 현황
         </button>
-        <button id="tabBtnMembers" onclick="switchAdminTab('members')" class="flex-1 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
-          회원 / 연락처 관리
+        <button id="tabBtnMembers" onclick="switchAdminTab('members')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          회원 명단
+        </button>
+        <button id="tabBtnBlockedDates" onclick="switchAdminTab('blockedDates')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          휴무일 설정
         </button>
       </div>
 
@@ -420,6 +431,57 @@
                 </tr>
               </thead>
               <tbody id="adminMemberTableBody" class="text-xs divide-y divide-slate-100">
+                <!-- JS 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 3: 휴무일 / 예약 마감일 설정 (NEW) -->
+      <div id="adminTabBlockedDates" class="hidden space-y-3">
+        <!-- 휴무일 등록 카드 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3 text-xs">
+          <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+            <span>⛔</span> 강습 휴무일 / 예약 불가일 지정
+          </div>
+          <p class="text-slate-500 text-[11px] leading-relaxed">
+            수업이 진행되지 않는 평일, 정기 점검일, 공휴일 등을 등록하면 회원이 해당 날짜에 예약을 신청할 수 없도록 자동 차단됩니다.
+          </p>
+
+          <form onsubmit="handleAddBlockedDate(event)" class="space-y-2.5 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">차단할 날짜 *</label>
+                <input type="date" id="blockDateInput" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">휴무 / 차단 사유 *</label>
+                <input type="text" id="blockReasonInput" required placeholder="예: 센터 정기휴무, 수영장 점검, 강사 출장" value="센터 정기휴무" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+              <span>🚫 선택한 날짜 예약 차단하기</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 등록된 휴무일 목록 -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">현재 등록된 휴무일 목록</span>
+            <span id="blockedCountBadge" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">0건</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[400px]">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 border-b border-slate-100">
+                  <th class="p-3 text-center whitespace-nowrap">차단 날짜</th>
+                  <th class="p-3 text-left whitespace-nowrap">휴무 / 차단 사유</th>
+                  <th class="p-3 text-center whitespace-nowrap">차단 해제</th>
+                </tr>
+              </thead>
+              <tbody id="adminBlockedDatesTableBody" class="text-xs divide-y divide-slate-100">
                 <!-- JS 렌더링 -->
               </tbody>
             </table>
@@ -517,10 +579,11 @@ https://myounguk.github.io/aqua/
     let selectedScubaLocation = "수영장";
     let selectedNoteTag = "";
     let reservationsForSelectedDate = [];
+    let blockedDatesMap = {}; // { '2026-12-11': '센터 정기휴무', ... }
     const ADMIN_PIN = "0124";
 
     // 4. 초기화 및 진입점
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -531,6 +594,12 @@ https://myounguk.github.io/aqua/
       
       const adminMonthEl = document.getElementById("adminFilterMonth");
       if (adminMonthEl) adminMonthEl.value = `${yyyy}-${mm}`;
+
+      const blockDateEl = document.getElementById("blockDateInput");
+      if (blockDateEl) blockDateEl.value = `${yyyy}-${mm}-${dd}`;
+
+      // 휴무일 데이터 초기 로드
+      await loadBlockedDates();
 
       // 세션 복원 시도
       const saved = localStorage.getItem("aqua_user");
@@ -605,7 +674,101 @@ https://myounguk.github.io/aqua/
       return phoneStr;
     }
 
-    // 7. 회원 등록
+    // 7. 휴무일 로드 및 차단 관리 로직 (NEW)
+    async function loadBlockedDates() {
+      try {
+        const snap = await db.collection("blocked_dates").get();
+        blockedDatesMap = {};
+        snap.forEach(doc => {
+          const d = doc.data();
+          blockedDatesMap[d.date || doc.id] = d.reason || "센터 휴무";
+        });
+      } catch (err) {
+        console.error("휴무일 목록 로드 실패:", err);
+      }
+    }
+
+    async function handleAddBlockedDate(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById("blockDateInput").value;
+      const reasonVal = document.getElementById("blockReasonInput").value.trim() || "센터 정기휴무";
+
+      if (!dateVal) {
+        alert("차단할 날짜를 선택해주세요.");
+        return;
+      }
+
+      try {
+        await db.collection("blocked_dates").doc(dateVal).set({
+          date: dateVal,
+          reason: reasonVal,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        blockedDatesMap[dateVal] = reasonVal;
+        alert(`[${dateVal}] 날짜가 성공적으로 예약 불가일로 지정되었습니다.`);
+        renderBlockedDatesTable();
+      } catch (err) {
+        alert("휴무일 등록 실패: " + err.message);
+      }
+    }
+
+    async function removeBlockedDate(dateVal) {
+      if (!confirm(`[${dateVal}] 휴무 설정을 해제하고 예약을 다시 활성화하시겠습니까?`)) return;
+
+      try {
+        await db.collection("blocked_dates").doc(dateVal).delete();
+        delete blockedDatesMap[dateVal];
+        alert("차단이 해제되었습니다.");
+        renderBlockedDatesTable();
+      } catch (err) {
+        alert("해제 실패: " + err.message);
+      }
+    }
+
+    async function renderBlockedDatesTable() {
+      const tbody = document.getElementById("adminBlockedDatesTableBody");
+      const badge = document.getElementById("blockedCountBadge");
+      if (!tbody) return;
+
+      try {
+        const snap = await db.collection("blocked_dates").get();
+        let list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        list.sort((a, b) => (a.date || a.id).localeCompare(b.date || b.id));
+
+        if (badge) badge.innerText = `${list.length}건`;
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-slate-400">등록된 휴무일/마감일이 없습니다.</td></tr>`;
+          return;
+        }
+
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+
+        tbody.innerHTML = list.map(item => {
+          const dStr = item.date || item.id;
+          const dt = new Date(dStr + 'T00:00:00');
+          const dayName = isNaN(dt.getDay()) ? '' : ` (${days[dt.getDay()]})`;
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="p-3 text-center font-bold text-rose-600 whitespace-nowrap">${dStr}${dayName}</td>
+              <td class="p-3 text-left font-medium text-slate-700 whitespace-nowrap">${item.reason || '센터 휴무'}</td>
+              <td class="p-3 text-center whitespace-nowrap">
+                <button onclick="removeBlockedDate('${dStr}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-slate-200">
+                  해제
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // 8. 회원 등록
     async function handleRegister(e) {
       e.preventDefault();
       const studentName = document.getElementById("regStudentName").value.trim();
@@ -653,7 +816,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 8. 회원 조회 (로그인)
+    // 9. 회원 조회 (로그인)
     async function handleLogin(e) {
       e.preventDefault();
       const studentName = document.getElementById("loginStudentName").value.trim();
@@ -698,7 +861,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 9. 프로필 카드 업데이트
+    // 10. 프로필 카드 업데이트
     function updateBookingProfileCard() {
       if (!currentUser) return;
       document.getElementById("cardStudentName").innerText = currentUser.studentName || "";
@@ -708,7 +871,7 @@ https://myounguk.github.io/aqua/
       document.getElementById("cardVoucherBadge").innerText = currentUser.voucherType || "장애인스포츠강좌이용권";
     }
 
-    // 10. 프로필 수정 열기 및 처리
+    // 11. 프로필 수정 열기 및 처리
     function openProfileEdit() {
       if (!currentUser) return;
       document.getElementById("editStudentName").value = currentUser.studentName || "";
@@ -779,7 +942,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 11. 날짜 변경 및 실시간 예약 데이터 로드
+    // 12. 날짜 변경 및 휴무일 차단 판별
     async function onDateChange() {
       const dateVal = document.getElementById("selectedDate").value;
       if (!dateVal) return;
@@ -788,6 +951,31 @@ https://myounguk.github.io/aqua/
       const days = ['일', '월', '화', '수', '목', '금', '토'];
       const weekStr = days[d.getDay()];
       document.getElementById("dateWeekInfo").innerText = `${dateVal.replace(/-/g, '.')} (${weekStr})`;
+
+      // 🛑 휴무일 / 예약 마감일인지 확인
+      const isBlocked = blockedDatesMap.hasOwnProperty(dateVal);
+      const alertBox = document.getElementById("blockedDateAlertBox");
+      const progSec = document.getElementById("programSectionWrapper");
+      const noteSec = document.getElementById("noteSectionWrapper");
+      const btnSubmit = document.getElementById("btnSubmitReservation");
+
+      if (isBlocked) {
+        const reason = blockedDatesMap[dateVal];
+        alertBox.classList.remove("hidden");
+        document.getElementById("blockedDateAlertReason").innerHTML = `선택하신 날짜는 <b>[${reason}]</b> 사유로 인해 강습 예약이 불가합니다.<br/>다른 날짜를 선택해주시기 바랍니다.`;
+        
+        progSec.classList.add("hidden");
+        noteSec.classList.add("hidden");
+        btnSubmit.classList.add("hidden");
+        selectedProgramId = null;
+        loadMyReservations();
+        return;
+      } else {
+        alertBox.classList.add("hidden");
+        progSec.classList.remove("hidden");
+        noteSec.classList.remove("hidden");
+        btnSubmit.classList.remove("hidden");
+      }
 
       try {
         const snap = await db.collection("reservations").where("date", "==", dateVal).get();
@@ -802,7 +990,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 12. 프로그램 슬롯 UI 렌더링
+    // 13. 프로그램 슬롯 UI 렌더링
     function renderProgramSlots() {
       const container = document.getElementById("programSlotsContainer");
       if (!container) return;
@@ -871,7 +1059,7 @@ https://myounguk.github.io/aqua/
       });
     }
 
-    // 13. 스킨스쿠버 세부 장소 선택
+    // 14. 스킨스쿠버 세부 장소 선택
     function toggleScubaOptionVisibility() {
       const box = document.getElementById("scubaLocationBox");
       if (!box) return;
@@ -899,7 +1087,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 14. 참고사항 토글 칩
+    // 15. 참고사항 토글 칩
     function toggleNoteChip(val) {
       const input = document.getElementById("noteInput");
       const chips = document.querySelectorAll(".note-chip");
@@ -928,7 +1116,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 15. 실시간 예약 신청 제출
+    // 16. 실시간 예약 신청 제출 (휴무일 이중 체크 포함)
     async function submitReservation() {
       if (!currentUser) {
         alert("회원 정보를 먼저 등록하거나 조회해주세요.");
@@ -940,6 +1128,13 @@ https://myounguk.github.io/aqua/
         alert("예약 날짜를 선택해주세요.");
         return;
       }
+
+      // 휴무일 차단 검증
+      if (blockedDatesMap.hasOwnProperty(dateVal)) {
+        alert(`해당 날짜는 [${blockedDatesMap[dateVal]}] 사유로 인해 예약이 불가합니다.`);
+        return;
+      }
+
       if (!selectedProgramId) {
         alert("원하시는 강습 프로그램을 선택해주세요.");
         return;
@@ -998,7 +1193,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 16. 내 예약 목록 로드 및 취소
+    // 17. 내 예약 목록 로드 및 취소
     async function loadMyReservations() {
       const container = document.getElementById("myReservationList");
       if (!container || !currentUser) return;
@@ -1049,7 +1244,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 17. 카카오톡 예약 안내문 모달 / 공유 / 복사 기능
+    // 18. 카카오톡 예약 안내문 모달 / 공유 / 복사 기능
     function getKakaoGuideMessage() {
       const el = document.getElementById("kakaoGuideText");
       return el ? el.innerText.trim() : "";
@@ -1088,7 +1283,7 @@ https://myounguk.github.io/aqua/
       const text = getKakaoGuideMessage();
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => {
-          alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기(Ctrl+V 또는 길게 눌러 붙여넣기) 해주세요.");
+          alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기(길게 눌러 붙여넣기) 해주세요.");
         }).catch(() => {
           fallbackCopyText(text);
         });
@@ -1114,7 +1309,7 @@ https://myounguk.github.io/aqua/
       document.body.removeChild(textArea);
     }
 
-    // 18. 관리자 모드 PIN 진입 및 탭 전환
+    // 19. 관리자 모드 PIN 진입 및 3단 탭 전환
     function promptAdmin() {
       const pin = prompt("관리자 보안 PIN 번호 4자리를 입력하세요:");
       if (pin === ADMIN_PIN) {
@@ -1133,25 +1328,35 @@ https://myounguk.github.io/aqua/
     function switchAdminTab(tab) {
       const tabRes = document.getElementById("adminTabReservations");
       const tabMem = document.getElementById("adminTabMembers");
+      const tabBlk = document.getElementById("adminTabBlockedDates");
       const btnRes = document.getElementById("tabBtnReservations");
       const btnMem = document.getElementById("tabBtnMembers");
+      const btnBlk = document.getElementById("tabBtnBlockedDates");
+
+      tabRes.classList.add("hidden");
+      tabMem.classList.add("hidden");
+      tabBlk.classList.add("hidden");
+
+      btnRes.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+      btnMem.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+      btnBlk.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
 
       if (tab === "reservations") {
         tabRes.classList.remove("hidden");
-        tabMem.classList.add("hidden");
-        btnRes.className = "flex-1 py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
-        btnMem.className = "flex-1 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+        btnRes.className = "py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
         loadAdminReservations();
-      } else {
-        tabRes.classList.add("hidden");
+      } else if (tab === "members") {
         tabMem.classList.remove("hidden");
-        btnMem.className = "flex-1 py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
-        btnRes.className = "flex-1 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+        btnMem.className = "py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
         loadAdminMembers();
+      } else if (tab === "blockedDates") {
+        tabBlk.classList.remove("hidden");
+        btnBlk.className = "py-2.5 rounded-xl bg-white text-rose-600 shadow-sm transition";
+        renderBlockedDatesTable();
       }
     }
 
-    // 19. 관리자 예약 목록 로드
+    // 20. 관리자 예약 목록 로드
     async function loadAdminReservations() {
       const monthVal = document.getElementById("adminFilterMonth").value;
       const tbody = document.getElementById("adminReservationTableBody");
@@ -1215,7 +1420,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 20. 관리자 회원 명단 로드
+    // 21. 관리자 회원 명단 로드
     async function loadAdminMembers() {
       const tbody = document.getElementById("adminMemberTableBody");
       if (!tbody) return;
@@ -1265,7 +1470,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 21. 엑셀 다운로드 기능
+    // 22. 엑셀 다운로드 기능
     async function exportToExcel() {
       const monthVal = document.getElementById("adminFilterMonth").value;
       try {
@@ -1336,7 +1541,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 22. 전체 초기화 (배치 삭제)
+    // 23. 전체 초기화 (배치 삭제)
     async function resetAllReservations() {
       if (!confirm("⚠️ [경고] 등록된 모든 실시간 예약 데이터가 영구 삭제됩니다.\n계속하시겠습니까?")) return;
       if (prompt("확인을 위해 '예약초기화'를 입력하세요:") !== "예약초기화") return;
