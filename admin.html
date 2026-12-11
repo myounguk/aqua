@@ -259,35 +259,62 @@
             }
         }
 
-        // 7. 엑셀 다운로드 (정산 및 장부용)
-        function downloadExcel() {
-            if (currentReservations.length === 0) {
-                alert("다운로드할 데이터가 없습니다.");
-                return;
-            }
+        // 7. 기존 쿠폰 관리 대장 양식에 맞춘 엑셀 다운로드
+function downloadExcel() {
+    if (currentReservations.length === 0) {
+        alert("다운로드할 데이터가 없습니다.");
+        return;
+    }
 
-            const excelData = currentReservations.map((item, idx) => ({
-                "No": idx + 1,
-                "예약일자": item.date,
-                "프로그램명": item.programName,
-                "참가자 성명": item.userName,
-                "연락처": item.userPhone,
-                "바우처 종류": item.voucherType,
-                "특이사항(안전메모)": item.userNote || "",
-                "출석여부": item.attended ? "출석" : "미출석",
-                "예약상태": "정상완료"
-            }));
+    const excelData = currentReservations.map((item, idx) => {
+        // 날짜 파싱 (예: "2026-03-15")
+        const dateParts = item.date.split('-');
+        const year = dateParts[0]; // 2026
+        const month = parseInt(dateParts[1], 10) + '월'; // 3월
 
-            const worksheet = XLSX.utils.json_to_sheet(excelData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "예약명단");
-
-            const fileName = isShowingAll 
-                ? `수중운동_전체예약명단_${todayStr}.xlsx` 
-                : `수중운동_예약명단_${filterDateInput.value}.xlsx`;
-
-            XLSX.writeFile(workbook, fileName);
+        // 신청일자 파싱 (createdAt 타임스탬프 기준)
+        let createdDate = "";
+        if (item.createdAt && item.createdAt.toDate) {
+            const d = item.createdAt.toDate();
+            createdDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        } else {
+            createdDate = item.date;
         }
+
+        // 쿠폰번호가 없으면 바우처 규칙에 따라 임시 번호 부여 (예: BV-G-2026-03-000001)
+        const seq = String(idx + 1).padStart(6, '0');
+        const voucherPrefix = item.voucherType.includes('장애인') ? 'BV-D' : 'BV-G';
+        const couponNo = item.couponNumber || `${voucherPrefix}-${year}-${String(dateParts[1]).padStart(2, '0')}-${seq}`;
+
+        // 상태 및 사용일 결정
+        const status = item.attended ? "사용완료" : "사용전";
+        const usedDate = item.attended ? item.date : "";
+
+        // 비고 내용 구성
+        const note = item.userNote ? `[${item.programName}] ${item.userNote}` : item.programName;
+
+        return {
+            "쿠폰번호": couponNo,
+            "학생 이름": item.userName,
+            "대상연도": year,
+            "수강월": month,
+            "발급일": createdDate,
+            "상태": status,
+            "사용일": usedDate,
+            "비고": note
+        };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "일반 바우처 쿠폰 관리");
+
+    const fileName = isShowingAll 
+        ? `바우처_쿠폰관리_전체_${todayStr}.xlsx` 
+        : `바우처_쿠폰관리_${filterDateInput.value}.xlsx`;
+
+    XLSX.writeFile(workbook, fileName);
+}
 
         // 날짜 변경 이벤트
         filterDateInput.addEventListener('change', () => {
