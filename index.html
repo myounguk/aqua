@@ -32,7 +32,6 @@
   <style>
     * { font-family: "Pretendard JP", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; box-sizing: border-box; }
     body { background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
-    /* 커스텀 스크롤바 */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -67,14 +66,19 @@
           <img src="logo.png" alt="스포츠 인더스트리 랩 로고" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='🏊';" />
         </div>
         <h2 class="text-xl font-bold text-slate-800 mb-1">스포츠바우처 수중운동 교실</h2>
-        <p class="text-xs text-slate-500 mb-6">수중(재활)운동 및 스킨스쿠버 1:1 맞춤형 실시간 예약</p>
+        <p class="text-xs text-slate-500 mb-5">수중(재활)운동 및 스킨스쿠버 1:1 맞춤형 실시간 예약</p>
 
-        <div class="space-y-3">
+        <div class="space-y-2.5">
           <button onclick="showView('viewRegister')" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
             <span>✨ 처음 오셨나요? 회원 등록하기</span>
           </button>
           <button onclick="showView('viewLogin')" class="w-full py-3.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition flex items-center justify-center gap-2">
             <span>🔍 기존 등록 회원 조회 / 예약하기</span>
+          </button>
+          <!-- 카카오톡 예약 안내문 발송 버튼 -->
+          <button onclick="openKakaoGuideModal()" class="w-full py-3 px-4 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.582-10 8c0 2.868 1.868 5.38 4.7 6.784-.207.773-.75 2.808-.86 3.238-.135.53.195.522.41.38.169-.112 2.695-1.83 3.774-2.568.647.094 1.309.146 1.976.146 5.523 0 10-3.582 10-8s-4.477-8-10-8z"/></svg>
+            <span>💬 카카오톡으로 예약 설명서 보내기</span>
           </button>
         </div>
       </div>
@@ -427,6 +431,54 @@
 
   </main>
 
+  <!-- ================= KAKAO GUIDE MODAL ================= -->
+  <div id="modalKakaoGuide" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-[#FEE500] flex items-center justify-center text-[11px] font-bold">💬</div>
+          <h3 class="font-bold text-slate-800 text-sm">카카오톡 예약 설명서</h3>
+        </div>
+        <button onclick="closeKakaoGuideModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+      </div>
+
+      <!-- 안내문 텍스트 박스 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 max-h-64 overflow-y-auto whitespace-pre-line leading-relaxed font-sans" id="kakaoGuideText">
+[스포츠바우처 수중운동 실시간 예약 안내]
+
+안녕하세요! 스포츠바우처 수중운동 교실 실시간 예약 시스템 안내드립니다. 
+원하시는 날짜와 강습 시간을 간편하게 실시간으로 예약하실 수 있습니다.
+
+▶ 실시간 예약 바로가기 :
+https://myounguk.github.io/aqua/
+
+■ 예약 방법 안내
+1. 위 링크 접속 후 [회원 등록하기] (최초 1회만 등록)
+   * 기존 등록 회원은 [기존 회원 조회] 선택
+2. 예약 날짜 선택
+3. 원하는 프로그램 및 시간 선택 (1:1 맞춤 강습)
+4. [실시간 예약 확정하기] 클릭 시 즉시 접수 완료!
+
+■ 강습 프로그램 및 시간
+• 수중(재활)운동: 오전(10:00~11:50) / 오후(14:00~15:50)
+• 스킨스쿠버: 수영장 / 바다(해양) 교육 선택 가능
+
+※ 1:1 강습으로 매 시간 1명 선착순 마감됩니다.
+※ 스마트폰 웹 브라우저 메뉴에서 [홈 화면에 추가]를 누르시면 앱처럼 편리하게 이용하실 수 있습니다.
+      </div>
+
+      <!-- 액션 버튼 -->
+      <div class="space-y-2">
+        <button onclick="shareKakaoGuide()" class="w-full py-3 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
+          <span>🚀 카카오톡 / SNS 앱으로 바로 전송</span>
+        </button>
+        <button onclick="copyKakaoGuideText()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition text-xs flex items-center justify-center gap-1.5">
+          <span>📋 안내문 전체 복사하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= FOOTER ================= -->
   <footer class="max-w-xl mx-auto w-full px-4 py-4 text-center text-xs text-slate-400 flex items-center justify-between border-t border-slate-200/60 mt-6">
     <span>스포츠바우처 수중운동 센터</span>
@@ -465,7 +517,7 @@
     let selectedScubaLocation = "수영장";
     let selectedNoteTag = "";
     let reservationsForSelectedDate = [];
-    const ADMIN_PIN = "0124";
+    const ADMIN_PIN = "1234";
 
     // 4. 초기화 및 진입점
     document.addEventListener("DOMContentLoaded", () => {
@@ -750,7 +802,7 @@
       }
     }
 
-    // 12. 프로그램 슬롯 UI 렌더링 (줄바꿈 방지 및 반듯한 정렬 적용)
+    // 12. 프로그램 슬롯 UI 렌더링
     function renderProgramSlots() {
       const container = document.getElementById("programSlotsContainer");
       if (!container) return;
@@ -997,7 +1049,72 @@
       }
     }
 
-    // 17. 관리자 모드 PIN 진입 및 탭 전환
+    // 17. 카카오톡 예약 안내문 모달 / 공유 / 복사 기능
+    function getKakaoGuideMessage() {
+      const el = document.getElementById("kakaoGuideText");
+      return el ? el.innerText.trim() : "";
+    }
+
+    function openKakaoGuideModal() {
+      const modal = document.getElementById("modalKakaoGuide");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeKakaoGuideModal() {
+      const modal = document.getElementById("modalKakaoGuide");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function shareKakaoGuide() {
+      const text = getKakaoGuideMessage();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "스포츠바우처 수중운동 실시간 예약 안내",
+            text: text,
+            url: "https://myounguk.github.io/aqua/"
+          });
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            copyKakaoGuideText();
+          }
+        }
+      } else {
+        copyKakaoGuideText();
+      }
+    }
+
+    function copyKakaoGuideText() {
+      const text = getKakaoGuideMessage();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기(Ctrl+V 또는 길게 눌러 붙여넣기) 해주세요.");
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.top = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        alert("📋 안내문과 링크가 복사되었습니다!\n\n카카오톡 채팅창에 붙여넣기 해주세요.");
+      } catch (err) {
+        alert("복사에 실패했습니다. 문구를 직접 드래그하여 복사해주세요.");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // 18. 관리자 모드 PIN 진입 및 탭 전환
     function promptAdmin() {
       const pin = prompt("관리자 보안 PIN 번호 4자리를 입력하세요:");
       if (pin === ADMIN_PIN) {
@@ -1034,7 +1151,7 @@
       }
     }
 
-    // 18. 관리자 예약 목록 로드 (가로스크롤 및 줄바꿈 정돈)
+    // 19. 관리자 예약 목록 로드
     async function loadAdminReservations() {
       const monthVal = document.getElementById("adminFilterMonth").value;
       const tbody = document.getElementById("adminReservationTableBody");
@@ -1098,7 +1215,7 @@
       }
     }
 
-    // 19. 관리자 회원 명단 로드 (전화번호 3단 줄바꿈 완벽 해결)
+    // 20. 관리자 회원 명단 로드
     async function loadAdminMembers() {
       const tbody = document.getElementById("adminMemberTableBody");
       if (!tbody) return;
@@ -1148,7 +1265,7 @@
       }
     }
 
-    // 20. 엑셀 다운로드 기능
+    // 21. 엑셀 다운로드 기능
     async function exportToExcel() {
       const monthVal = document.getElementById("adminFilterMonth").value;
       try {
@@ -1219,7 +1336,7 @@
       }
     }
 
-    // 21. 전체 초기화 (배치 삭제)
+    // 22. 전체 초기화 (배치 삭제)
     async function resetAllReservations() {
       if (!confirm("⚠️ [경고] 등록된 모든 실시간 예약 데이터가 영구 삭제됩니다.\n계속하시겠습니까?")) return;
       if (prompt("확인을 위해 '예약초기화'를 입력하세요:") !== "예약초기화") return;
