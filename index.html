@@ -447,6 +447,18 @@
     let adminReservationsData = [];
     let adminMembersData = [];
 
+    // --- 전화번호 안전 포맷팅 보조 함수 ---
+    function ensurePhoneFormat(phoneStr) {
+      if (!phoneStr) return "";
+      const num = phoneStr.replace(/[^0-9]/g, '');
+      if (num.length === 11) {
+        return num.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+      } else if (num.length === 10) {
+        return num.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+      }
+      return phoneStr;
+    }
+
     // --- 초기 진입 시 실행 ---
     window.addEventListener("DOMContentLoaded", () => {
       const today = new Date().toISOString().split("T")[0];
@@ -510,6 +522,7 @@
       listenMyReservations();
     }
 
+    // 실시간 타이핑 포맷터
     function formatPhoneNumber(input) {
       let num = input.value.replace(/[^0-9]/g, '');
       if (num.length > 11) num = num.slice(0, 11);
@@ -522,12 +535,14 @@
       }
     }
 
+    // 회원 등록 처리 (최종 하이픈 강제 보정 적용)
     async function handleRegister(e) {
       e.preventDefault();
       const studentName = document.getElementById("reg-student-name").value.trim();
       const studentAge = document.getElementById("reg-student-age").value.trim();
       const guardianName = document.getElementById("reg-guardian-name").value.trim();
-      const guardianPhone = document.getElementById("reg-guardian-phone").value.trim();
+      const rawPhone = document.getElementById("reg-guardian-phone").value.trim();
+      const guardianPhone = ensurePhoneFormat(rawPhone); // 하이픈 강제 보정
       const voucherType = document.querySelector('input[name="reg-voucher-type"]:checked').value;
 
       if (!studentName || !studentAge || !guardianName || !guardianPhone) {
@@ -562,11 +577,13 @@
       document.getElementById("modal-profile-edit").style.display = "none";
     }
 
+    // 회원정보 수정 처리 (최종 하이픈 강제 보정 적용)
     async function handleProfileUpdate(e) {
       e.preventDefault();
       const studentAge = document.getElementById("edit-student-age").value.trim();
       const guardianName = document.getElementById("edit-guardian-name").value.trim();
-      const guardianPhone = document.getElementById("edit-guardian-phone").value.trim();
+      const rawPhone = document.getElementById("edit-guardian-phone").value.trim();
+      const guardianPhone = ensurePhoneFormat(rawPhone); // 하이픈 강제 보정
       const voucherType = document.getElementById("edit-voucher-type").value;
 
       const oldPhone = currentUser.guardianPhone;
@@ -1052,8 +1069,6 @@
     }
 
     // ================= [ 데이터 전체 초기화 (배치 삭제) ] =================
-
-    // 1. 예약 데이터 전체 초기화
     async function resetAllReservations() {
       if (adminReservationsData.length === 0) {
         alert("삭제할 예약 내역이 없습니다.");
@@ -1086,7 +1101,6 @@
       }
     }
 
-    // 2. 회원 명부 전체 초기화
     async function resetAllMembers() {
       if (adminMembersData.length === 0) {
         alert("삭제할 회원 명단이 없습니다.");
