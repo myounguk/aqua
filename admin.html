@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수중운동 센터 - 관리자 모드</title>
+    <!-- Tailwind CSS (디자인) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (엑셀 다운로드 라이브러리) -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <!-- 상단 네비게이션 -->
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bg-blue-600 text-xs font-bold px-2.5 py-1 rounded">ADMIN</span>
+                <h1 class="text-xl font-bold tracking-tight">수중운동 프로그램 관리자 센터</h1>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="downloadExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shadow flex items-center gap-1.5">
+                    📊 엑셀 다운로드
+                </button>
+                <a href="index.html" target="_blank" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+                    고객 예약화면 열기 ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- 날짜 선택 및 필터 바 -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <label class="font-bold text-slate-700 text-sm sm:text-base">📅 조회 날짜:</label>
+                <input type="date" id="filterDate" 
+                    class="p-2.5 border-2 border-slate-300 rounded-xl font-semibold text-slate-800 focus:outline-none focus:border-blue-600">
+                <button onclick="setToday()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-lg transition">
+                    오늘
+                </button>
+                <button onclick="showAllDates()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-lg transition">
+                    전체 날짜 보기
+                </button>
+            </div>
+
+            <!-- 요약 통계 -->
+            <div class="flex gap-4 w-full md:w-auto justify-end text-sm">
+                <div class="bg-blue-50 border border-blue-200 px-4 py-2 rounded-xl text-center">
+                    <span class="text-blue-600 font-bold block text-xs">총 예약</span>
+                    <span id="totalCount" class="text-lg font-black text-blue-900">0</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-center">
+                    <span class="text-emerald-600 font-bold block text-xs">출석 완료</span>
+                    <span id="attendedCount" class="text-lg font-black text-emerald-900">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 예약 명단 테이블 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h2 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                    <span>📋 예약자 명단</span>
+                    <span id="listTitle" class="text-sm font-normal text-slate-500"></span>
+                </h2>
+                <span id="realtimeBadge" class="inline-flex items-center gap-1.5 bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> 실시간 연동중
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-4">예약일 / 타임</th>
+                            <th class="py-3 px-4">프로그램명</th>
+                            <th class="py-3 px-4">참가자명</th>
+                            <th class="py-3 px-4">연락처</th>
+                            <th class="py-3 px-4">바우처 구분</th>
+                            <th class="py-3 px-4">특이사항 (안전메모)</th>
+                            <th class="py-3 px-4 text-center">출석상태</th>
+                            <th class="py-3 px-4 text-center">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservationTableBody" class="divide-y divide-slate-200 text-sm">
+                        <!-- 데이터가 여기에 동적으로 들어갑니다 -->
+                        <tr>
+                            <td colspan="8" class="text-center py-10 text-slate-400">데이터를 불러오는 중입니다...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // 1. Firebase 초기화
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYUPD866jEhz00UqFN7qdiWW1uo-fsCyQ",
+            authDomain: "aqua-reservation.firebaseapp.com",
+            projectId: "aqua-reservation",
+            storageBucket: "aqua-reservation.firebasestorage.app",
+            messagingSenderId: "258034400744",
+            appId: "1:258034400744:web:3d85fe930922711676f85d",
+            measurementId: "G-9H951SCVL0"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // 2. 상태 관리
+        let currentReservations = [];
+        let unsubscribe = null;
+        let isShowingAll = false;
+
+        const filterDateInput = document.getElementById('filterDate');
+        const todayStr = new Date().toISOString().split('T')[0];
+        filterDateInput.value = todayStr;
+
+        // 오늘 날짜로 맞추기
+        function setToday() {
+            isShowingAll = false;
+            filterDateInput.value = todayStr;
+            loadReservations();
+        }
+
+        // 전체 날짜 보기
+        function showAllDates() {
+            isShowingAll = true;
+            document.getElementById('listTitle').innerText = `(전체 기간)`;
+            loadReservations();
+        }
+
+        // 3. 실시간 예약 목록 불러오기
+        function loadReservations() {
+            if (unsubscribe) unsubscribe();
+
+            let query = db.collection('reservations').where('status', '==', 'confirmed');
+
+            if (!isShowingAll) {
+                const selectedDate = filterDateInput.value;
+                document.getElementById('listTitle').innerText = `(${selectedDate})`;
+                query = query.where('date', '==', selectedDate);
+            }
+
+            unsubscribe = query.onSnapshot((snapshot) => {
+                currentReservations = [];
+                snapshot.forEach(doc => {
+                    currentReservations.push({ id: doc.id, ...doc.data() });
+                });
+
+                // 날짜, 시간순 정렬
+                currentReservations.sort((a, b) => a.date.localeCompare(b.date) || a.programName.localeCompare(b.programName));
+
+                renderTable();
+            }, (error) => {
+                console.error("오류 발생:", error);
+                alert("데이터를 가져오는 중 오류가 발생했습니다.");
+            });
+        }
+
+        // 4. 화면에 테이블 렌더링
+        function renderTable() {
+            const tbody = document.getElementById('reservationTableBody');
+            tbody.innerHTML = '';
+
+            let attendedCount = 0;
+
+            if (currentReservations.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-12 text-slate-400 font-medium">예약 내역이 없습니다.</td></tr>`;
+                document.getElementById('totalCount').innerText = '0';
+                document.getElementById('attendedCount').innerText = '0';
+                return;
+            }
+
+            currentReservations.forEach(res => {
+                if (res.attended) attendedCount++;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${res.date}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold ${
+                            res.programName.includes('스킨스쿠버') ? 'bg-cyan-100 text-cyan-800' : 'bg-blue-100 text-blue-800'
+                        }">
+                            ${res.programName}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">${res.userName}</td>
+                    <td class="py-3.5 px-4 text-slate-600 font-medium">${res.userPhone}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded ${
+                            res.voucherType.includes('장애인') ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-700'
+                        }">
+                            ${res.voucherType}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-rose-600 font-medium max-w-xs truncate" title="${res.userNote || '없음'}">
+                        ${res.userNote || '-'}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="toggleAttendance('${res.id}', ${res.attended || false})"
+                            class="text-xs font-bold px-3 py-1.5 rounded-lg transition ${
+                                res.attended 
+                                ? 'bg-emerald-600 text-white' 
+                                : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                            }">
+                            ${res.attended ? '✓ 출석완료' : '미출석'}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="cancelReservation('${res.id}', '${res.userName}', '${res.date}', '${res.programName}')"
+                            class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 transition">
+                            예약취소
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('totalCount').innerText = currentReservations.length;
+            document.getElementById('attendedCount').innerText = attendedCount;
+        }
+
+        // 5. 출석 상태 토글
+        async function toggleAttendance(id, currentStatus) {
+            try {
+                await db.collection('reservations').doc(id).update({
+                    attended: !currentStatus
+                });
+            } catch (error) {
+                alert("출석 상태 변경 중 오류가 발생했습니다.");
+            }
+        }
+
+        // 6. 예약 취소 (고객 창에서 다시 예약 가능해짐)
+        async function cancelReservation(id, name, date, program) {
+            const confirmMsg = `[예약 취소 확인]\n\n고객명: ${name}\n날짜: ${date}\n프로그램: ${program}\n\n이 예약을 취소하시겠습니까?\n취소 시 해당 타임은 즉시 '예약 가능' 상태로 전환됩니다.`;
+            
+            if (confirm(confirmMsg)) {
+                try {
+                    // status를 cancelled로 변경하여 정원 복구
+                    await db.collection('reservations').doc(id).update({
+                        status: 'cancelled',
+                        cancelledAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    alert('예약이 성공적으로 취소되었습니다.');
+                } catch (error) {
+                    console.error("취소 실패:", error);
+                    alert('취소 처리 중 오류가 발생했습니다.');
+                }
+            }
+        }
+
+        // 7. 엑셀 다운로드 (정산 및 장부용)
+        function downloadExcel() {
+            if (currentReservations.length === 0) {
+                alert("다운로드할 데이터가 없습니다.");
+                return;
+            }
+
+            const excelData = currentReservations.map((item, idx) => ({
+                "No": idx + 1,
+                "예약일자": item.date,
+                "프로그램명": item.programName,
+                "참가자 성명": item.userName,
+                "연락처": item.userPhone,
+                "바우처 종류": item.voucherType,
+                "특이사항(안전메모)": item.userNote || "",
+                "출석여부": item.attended ? "출석" : "미출석",
+                "예약상태": "정상완료"
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "예약명단");
+
+            const fileName = isShowingAll 
+                ? `수중운동_전체예약명단_${todayStr}.xlsx` 
+                : `수중운동_예약명단_${filterDateInput.value}.xlsx`;
+
+            XLSX.writeFile(workbook, fileName);
+        }
+
+        // 날짜 변경 이벤트
+        filterDateInput.addEventListener('change', () => {
+            isShowingAll = false;
+            loadReservations();
+        });
+
+        // 초기 실행
+        loadReservations();
+    </script>
+</body>
+</html>
