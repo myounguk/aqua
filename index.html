@@ -44,12 +44,34 @@
     .lesson-type-card.active { border-color: #2563eb !important; background-color: #eff6ff !important; ring-width: 2px; --tw-ring-color: #2563eb; }
     
     <style>
-  /* 일반 회원 화면일 때 폰을 가로로 돌리면 세로 모드 안내창 표시 */
-  @media screen and (orientation: landscape) and (max-height: 550px) {
-    body:not(.admin-active) #landscapeNotice {
-      display: flex !important;
-    }
+  /* [일반 모드] 가로로 폰을 돌려도 세로 비율(480px)을 유지하여 레이아웃 파손 방지 */
+@media screen and (orientation: landscape) {
+  body:not(.admin-active) {
+    background-color: #0f172a !important; /* 눕혔을 때 배경을 깔끔한 다크톤으로 처리 */
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
   }
+
+  body:not(.admin-active) #appHeader,
+  body:not(.admin-active) .view-section {
+    width: 100% !important;
+    max-width: 440px !important; /* 세로 스마트폰 폭으로 완벽 고정 */
+    margin: 0 auto !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+  }
+}
+
+/* [관리자 모드] 관리자 화면에서는 시원하게 가로 화면 전체 사용 */
+body.admin-active {
+  background-color: #f8fafc !important;
+}
+body.admin-active #appHeader,
+body.admin-active #viewAdmin {
+  max-width: 100% !important;
+}
 </style>
   </style>
 </head>
@@ -781,9 +803,7 @@ https://myounguk.github.io/aqua/
       });
       window.scrollTo(0, 0);
     }
-// 화면 전환 함수
 function showView(viewId) {
-  // 모든 뷰 숨김 처리
   document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
   
   const targetView = document.getElementById(viewId);
@@ -791,19 +811,11 @@ function showView(viewId) {
     targetView.classList.remove('hidden');
   }
 
-  // ⭐️ [세로/가로 모드 자동 제어]
+  // 관리자 모드 진입 시에만 가로 확장 허용
   if (viewId === 'viewAdmin') {
-    // 관리자 모드: 가로 회전 허용 (표, 명단 넓게 보기)
     document.body.classList.add('admin-active');
-    if (screen.orientation && screen.orientation.unlock) {
-      screen.orientation.unlock();
-    }
   } else {
-    // 일반 회원 모드: 세로 모드 강제 유지
     document.body.classList.remove('admin-active');
-    if (screen.orientation && screen.orientation.lock) {
-      screen.orientation.lock('portrait').catch(() => {});
-    }
   }
 
   window.scrollTo(0, 0);
