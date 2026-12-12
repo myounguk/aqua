@@ -2158,47 +2158,6 @@ https://myounguk.github.io/aqua/
         alert("초기화 실패: " + err.message);
       }
     }
-    // --- 안드로이드 홈 화면 바로가기 설치(PWA) 제어 스크립트 ---
-let deferredPrompt = null;
-const installAppBox = document.getElementById("installAppBox");
-const btnInstallApp = document.getElementById("btnInstallApp");
-
-// 안드로이드 브라우저(크롬, 삼성인터넷)에서 설치 가능 상태 감지 시
-window.addEventListener("beforeinstallprompt", (e) => {
-  // 브라우저 기본 팝업을 일시 중지하고 버튼을 노출시킴
-  e.preventDefault();
-  deferredPrompt = e;
-  if (installAppBox) {
-    installAppBox.classList.remove("hidden");
-  }
-});
-
-// 설치 버튼 클릭 이벤트
-if (btnInstallApp) {
-  btnInstallApp.addEventListener("click", async () => {
-    if (deferredPrompt) {
-      // 안드로이드 공식 설치 팝업 띄우기
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        alert("바탕화면에 바로가기 앱이 설치되었습니다!");
-      }
-      deferredPrompt = null;
-      installAppBox.classList.add("hidden");
-    } else {
-      // 자동 팝업이 지원되지 않는 일부 브라우저/환경을 위한 안내창
-      alert("브라우저 오른쪽 상단 메뉴(⋮) 또는 하단 메뉴(≡)를 누른 뒤\n[홈 화면에 추가] 또는 [앱 설치]를 선택해 주세요!");
-    }
-  });
-}
-
-// 이미 설치 완료된 경우 버튼 숨김 처리
-window.addEventListener("appinstalled", () => {
-  if (installAppBox) {
-    installAppBox.classList.add("hidden");
-  }
-  deferredPrompt = null;
-});
-  </script>
+     </script>
 </body>
 </html>
