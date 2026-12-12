@@ -42,9 +42,26 @@
     .weekday-btn.active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; font-weight: bold; }
     .block-reason-chip.active { background-color: #e11d48 !important; color: #ffffff !important; border-color: #e11d48 !important; font-weight: 700; }
     .lesson-type-card.active { border-color: #2563eb !important; background-color: #eff6ff !important; ring-width: 2px; --tw-ring-color: #2563eb; }
+    
+    <style>
+  /* 일반 회원 화면일 때 폰을 가로로 돌리면 세로 모드 안내창 표시 */
+  @media screen and (orientation: landscape) and (max-height: 550px) {
+    body:not(.admin-active) #landscapeNotice {
+      display: flex !important;
+    }
+  }
+</style>
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+  <!-- 가로 회전 방지 안내 오버레이 (일반 모드 전용) -->
+<div id="landscapeNotice" style="display: none;" class="fixed inset-0 z-[99999] bg-slate-900/95 text-white flex-col items-center justify-center p-6 text-center backdrop-blur-md">
+  <div class="w-16 h-16 mb-4 rounded-full bg-blue-600/30 flex items-center justify-center text-3xl animate-bounce">
+    📱
+  </div>
+  <h3 class="text-lg font-bold mb-2">세로 화면에 최적화된 앱입니다</h3>
+  <p class="text-sm text-slate-300">원활한 예약을 위해 스마트폰을 <strong>세로로 세워주세요.</strong></p>
+</div>
   <!-- ================= TOP HEADER ================= -->
   <header class="bg-blue-600 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
