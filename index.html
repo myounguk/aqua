@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>스포츠바우처 수중운동 실시간 예약 시스템</title>
-
-  <!-- 홈 화면 바로가기 / 웹앱 아이콘 설정 (iOS & Android) -->
+  
+  <!-- 홈 화면 바로가기 / 웹앱(PWA) 아이콘 및 매니페스트 일체형 설정 -->
   <link rel="icon" type="image/png" sizes="192x192" href="logo.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="logo.png" />
   <link rel="shortcut icon" href="logo.png" type="image/png" />
@@ -13,17 +13,12 @@
   <link rel="apple-touch-icon" sizes="152x152" href="logo.png" />
   <link rel="apple-touch-icon" sizes="167x167" href="logo.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="수중운동예약" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href='data:application/manifest+json,{"name":"스포츠바우처 수중운동 실시간 예약","short_name":"수중운동예약","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#2563eb","icons":[{"src":"logo.png","sizes":"192x192 512x512","type":"image/png","purpose":"any maskable"}]}' />
-
-    <!-- 안드로이드 홈 화면 바로가기(PWA) 설정 -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#2563eb">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -34,7 +29,6 @@
   <!-- Firebase JS SDK (v10 compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
   <style>
     * { font-family: "Pretendard JP", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; box-sizing: border-box; }
     body { background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
@@ -51,7 +45,6 @@
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
-
   <!-- ================= TOP HEADER ================= -->
   <header class="bg-blue-600 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
@@ -69,8 +62,7 @@
 
   <!-- ================= MAIN CONTAINER ================= -->
   <main class="max-w-xl mx-auto w-full px-4 py-4 flex-1">
-
-    <!-- 1. 인트로 화면 (로그인 / 첫 진입) --
+    <!-- 1. 인트로 화면 (로그인 / 첫 진입) -->
     <section id="viewIntro" class="space-y-4">
       <div class="bg-white rounded-3xl p-6 text-center shadow-sm border border-slate-100">
         <div class="w-24 h-24 mx-auto mb-4 bg-white rounded-3xl p-3 shadow-md border border-slate-100 flex items-center justify-center">
@@ -79,17 +71,6 @@
         <h2 class="text-xl font-bold text-slate-800 mb-1">스포츠바우처 수중운동 교실</h2>
         <p class="text-xs text-slate-500 mb-5">1:1 맞춤 단독수업 & 1:3 소그룹 동반참여 실시간 예약</p>
 
-          <!-- 안드로이드 홈 화면 바로가기 설치 버튼 (기본은 숨김, 안드로이드 감지 시 자동 노출) -->
-      <div id="installAppBox" class="hidden mt-4 pt-4 border-t border-slate-100">
-        <button id="btnInstallApp" type="button" class="w-full py-3 px-4 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold rounded-xl text-sm border border-sky-200 flex items-center justify-center gap-2 transition shadow-sm">
-          <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-          </svg>
-          📱 홈 화면에 바로가기 앱 추가
-        </button>
-        <p class="text-[11px] text-slate-400 text-center mt-1.5">터치 한 번으로 바탕화면에 아이콘이 생성됩니다.</p>
-      </div>
-    
         <div class="space-y-2.5">
           <button onclick="showView('viewRegister')" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
             <span>✨ 처음 오셨나요? 회원 등록하기</span>
@@ -101,6 +82,17 @@
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.582-10 8c0 2.868 1.868 5.38 4.7 6.784-.207.773-.75 2.808-.86 3.238-.135.53.195.522.41.38.169-.112 2.695-1.83 3.774-2.568.647.094 1.309.146 1.976.146 5.523 0 10-3.582 10-8s-4.477-8-10-8z"/></svg>
             <span>💬 카카오톡으로 예약 설명서 보내기</span>
           </button>
+        </div>
+
+        <!-- 안드로이드 홈 화면 바로가기 설치 버튼 -->
+        <div id="installAppBox" class="mt-4 pt-4 border-t border-slate-100">
+          <button id="btnInstallApp" type="button" class="w-full py-3 px-4 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold rounded-xl text-sm border border-sky-200 flex items-center justify-center gap-2 transition shadow-sm">
+            <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+            </svg>
+            📱 홈 화면에 바로가기 앱 추가
+          </button>
+          <p class="text-[11px] text-slate-400 text-center mt-1.5">터치 한 번으로 스마트폰 바탕화면에 앱 아이콘이 생성됩니다.</p>
         </div>
       </div>
 
@@ -123,7 +115,6 @@
           <h2 class="text-base font-bold text-slate-800">회원 등록 (최초 1회)</h2>
           <button onclick="goHome()" class="text-xs text-slate-400 hover:text-slate-600">닫기</button>
         </div>
-
         <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3.5 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">바우처 구분 *</label>
@@ -138,7 +129,6 @@
               </label>
             </div>
           </div>
-
           <!-- 학생 성별 선택 -->
           <div>
             <label class="block font-semibold text-slate-600 mb-1">학생 성별 *</label>
@@ -153,7 +143,6 @@
               </label>
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">학생 이름 *</label>
@@ -164,7 +153,6 @@
               <input type="number" id="regAge" required placeholder="예: 12" min="1" max="99" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">보호자 성함 *</label>
@@ -175,12 +163,10 @@
               <input type="tel" id="regGuardianPhone" required placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
             </div>
           </div>
-
           <div>
             <label class="block font-semibold text-slate-600 mb-1">비상 연락처 (선택)</label>
             <input type="tel" id="regEmergencyPhone" placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
           </div>
-
           <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition text-sm mt-4">
             등록 완료 및 예약 시작하기
           </button>
@@ -195,7 +181,6 @@
           <h2 class="text-base font-bold text-slate-800">기존 등록 회원 조회</h2>
           <button onclick="goHome()" class="text-xs text-slate-400 hover:text-slate-600">닫기</button>
         </div>
-
         <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-3.5 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">학생 이름 *</label>
@@ -205,7 +190,6 @@
             <label class="block font-semibold text-slate-600 mb-1">보호자 연락처 뒤 4자리 또는 전체 *</label>
             <input type="tel" id="loginPhone" required placeholder="예: 0966 또는 010-2103-0966" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
           </div>
-
           <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition text-sm mt-2">
             회원 확인 및 예약창 열기
           </button>
@@ -213,14 +197,13 @@
       </div>
     </section>
 
-    <!-- 4. 프로필 정보 수정 모달 / 카드 -->
+    <!-- 4. 프로필 정보 수정 화면 -->
     <section id="viewProfileEdit" class="hidden space-y-4">
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <h2 class="text-base font-bold text-slate-800">회원 정보 수정 / 삭제</h2>
           <button onclick="showView('viewBooking')" class="text-xs text-slate-400 hover:text-slate-600">취소</button>
         </div>
-
         <form id="formProfileEdit" onsubmit="handleUpdateProfile(event)" class="space-y-3.5 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">바우처 구분 *</label>
@@ -235,7 +218,6 @@
               </label>
             </div>
           </div>
-
           <div>
             <label class="block font-semibold text-slate-600 mb-1">학생 성별 *</label>
             <div class="grid grid-cols-2 gap-2">
@@ -249,7 +231,6 @@
               </label>
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">학생 이름 (수정불가)</label>
@@ -260,7 +241,6 @@
               <input type="number" id="editAge" required min="1" max="99" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">보호자 성함 *</label>
@@ -271,12 +251,10 @@
               <input type="tel" id="editGuardianPhone" required oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
             </div>
           </div>
-
           <div>
             <label class="block font-semibold text-slate-600 mb-1">비상 연락처 (선택)</label>
             <input type="tel" id="editEmergencyPhone" oninput="formatPhoneInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
           </div>
-
           <div class="flex gap-2 pt-2">
             <button type="submit" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-sm transition">
               수정 내용 저장
@@ -291,8 +269,7 @@
 
     <!-- 5. 실시간 예약 신청 화면 (오직 회원에게만 공개) -->
     <section id="viewBooking" class="hidden space-y-4">
-      
-      <!-- 내 프로필 요약 카드 (성별 표기 & 로그아웃 버튼 배치) -->
+      <!-- 내 프로필 요약 카드 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -345,7 +322,6 @@
           <label class="font-bold text-slate-800 text-sm">2. 강습 프로그램 선택</label>
           <span class="text-[11px] font-semibold text-blue-600">1일 1강습 원칙</span>
         </div>
-
         <!-- 오늘 이미 예약이 있는 경우 상단 알림 배너 -->
         <div id="alreadyBookedTodayNotice" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -365,7 +341,6 @@
             <span>✨ 희망 수업 방식 선택</span>
             <span class="text-[11px] text-blue-600 font-semibold" id="lessonTypeSubText">수업 형태를 선택해주세요</span>
           </div>
-
           <!-- 신규 오픈 슬롯인 경우: 1:1 vs 1:3 직접 선택 -->
           <div id="lessonTypeChoiceArea" class="grid grid-cols-2 gap-2 text-xs">
             <button type="button" id="btnLesson_11" onclick="setLessonType('one_on_one')" class="lesson-type-card active p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-left transition flex flex-col justify-between">
@@ -387,7 +362,6 @@
               </div>
             </button>
           </div>
-
           <!-- 이미 1:3 소그룹이 진행 중인 슬롯에 참여하는 경우 -->
           <div id="lessonTypeJoinedGroupArea" class="hidden p-3 bg-blue-100/70 rounded-xl border border-blue-300 text-xs text-blue-900 space-y-1">
             <div class="font-bold flex items-center justify-between">
@@ -427,7 +401,6 @@
           <label class="font-bold text-slate-800 text-sm">3. 지도강사 참고사항 (1개 선택)</label>
           <span class="text-[11px] text-slate-400">필요시 선택</span>
         </div>
-
         <div class="flex flex-wrap gap-2 mb-2.5">
           <button type="button" onclick="toggleNoteChip('수중놀이')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수중놀이">수중놀이</button>
           <button type="button" onclick="toggleNoteChip('수중운동')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="수중운동">수중운동</button>
@@ -437,7 +410,6 @@
           <button type="button" onclick="toggleNoteChip('펀다이빙')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="펀다이빙">펀다이빙</button>
           <button type="button" onclick="toggleNoteChip('기타')" class="note-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-val="기타">기타 (직접 작성)</button>
         </div>
-
         <input type="text" id="noteInput" placeholder="지도강사에게 전달할 특이사항이 있다면 적어주세요." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
       </div>
 
@@ -496,7 +468,6 @@
             </button>
           </div>
         </div>
-
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[680px]">
@@ -532,7 +503,6 @@
             </button>
           </div>
         </div>
-
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[540px]">
@@ -556,7 +526,6 @@
       <!-- 탭 3: 휴무일 / 예약 마감일 설정 -->
       <div id="adminTabBlockedDates" class="hidden space-y-3">
         <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-4 text-xs">
-          
           <div class="space-y-2.5 pb-3 border-b border-slate-100">
             <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
               <span>⛔</span> <span>강습 휴무일 / 예약 차단 설정</span>
@@ -570,16 +539,13 @@
               </button>
             </div>
           </div>
-
           <form onsubmit="handleAddBlockedDate(event)" class="space-y-3.5">
-            
             <div id="blockModeSingleBox" class="space-y-1.5">
               <label class="block font-semibold text-slate-600">차단할 특정 날짜 *</label>
               <div class="w-full min-w-0">
                 <input type="date" id="blockDateSingle" class="w-full min-w-0 box-border px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
               </div>
             </div>
-
             <div id="blockModeRangeBox" class="hidden space-y-3">
               <div class="grid grid-cols-2 gap-2 w-full">
                 <div class="min-w-0">
@@ -591,7 +557,6 @@
                   <input type="date" id="blockDateEnd" class="w-full min-w-0 box-border px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none text-center" />
                 </div>
               </div>
-
               <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between text-[11px]">
                   <span class="font-bold text-slate-700">적용할 요일</span>
@@ -612,10 +577,8 @@
                 </div>
               </div>
             </div>
-
             <div class="space-y-1.5">
               <label class="block font-semibold text-slate-600">휴무 / 차단 사유 선택 *</label>
-              
               <div class="flex flex-wrap gap-1.5 mb-1.5">
                 <button type="button" onclick="selectBlockReason('대학강의')" class="block-reason-chip active px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="대학강의">대학강의</button>
                 <button type="button" onclick="selectBlockReason('기상악화')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="기상악화">기상악화</button>
@@ -623,16 +586,13 @@
                 <button type="button" onclick="selectBlockReason('시설점검')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="시설점검">시설점검</button>
                 <button type="button" onclick="selectBlockReason('기타')" class="block-reason-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" data-reason="기타">기타 (직접 입력)</button>
               </div>
-
               <input type="text" id="blockReasonInput" required placeholder="휴무 사유를 선택하거나 입력하세요." value="대학강의" class="w-full min-w-0 box-border px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
             </div>
-
             <button type="submit" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-1.5 text-xs">
               <span>🚫 선택한 일정 예약 일괄 차단하기</span>
             </button>
           </form>
         </div>
-
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -659,9 +619,7 @@
           </div>
         </div>
       </div>
-
     </section>
-
   </main>
 
   <!-- ================= KAKAO GUIDE MODAL ================= -->
@@ -674,35 +632,27 @@
         </div>
         <button onclick="closeKakaoGuideModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
       </div>
-
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 max-h-64 overflow-y-auto whitespace-pre-line leading-relaxed font-sans" id="kakaoGuideText">
 [스포츠바우처 수중운동 실시간 예약 안내]
-
 안녕하세요! 스포츠바우처 수중운동 교실 실시간 예약 시스템 안내드립니다. 
 원하시는 날짜와 강습 시간을 간편하게 실시간으로 예약하실 수 있습니다.
-
 ▶ 실시간 예약 바로가기 :
 https://myounguk.github.io/aqua/
-
 ■ 강습 형태 안내
 • 🎯 1:1 맞춤 집중수업: 혼자서 집중적으로 전담 강습 진행
 • 👥 1:3 소그룹 레슨: 친구/또래와 함께 즐겁게 강습 (최대 3명)
   * 친구와 함께 수업받으려면 친구가 신청한 시간대의 [함께 참여하기]를 누르시면 됩니다!
-
 ■ 예약 방법 안내
 1. 위 링크 접속 후 [회원 등록하기] (최초 1회만 등록)
    * 기존 등록 회원은 [기존 회원 조회] 선택
 2. 예약 날짜 선택 (1인 1일 1강습)
 3. 원하는 프로그램 및 시간 선택
 4. [1:1 단독] 또는 [1:3 소그룹] 선택 후 [예약 확정] 클릭!
-
 ■ 강습 프로그램 및 시간
 • 수중(재활)운동: 오전(10:00~11:50) / 오후(14:00~15:50)
 • 스킨스쿠버: 수영장 / 바다(해양) 교육 선택 가능
-
 ※ 스마트폰 웹 브라우저 메뉴에서 [홈 화면에 추가]를 누르시면 앱처럼 편리하게 이용하실 수 있습니다.
       </div>
-
       <div class="space-y-2">
         <button onclick="shareKakaoGuide()" class="w-full py-3 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs">
           <span>🚀 카카오톡 / SNS 앱으로 바로 전송</span>
@@ -732,7 +682,6 @@ https://myounguk.github.io/aqua/
       appId: "1:258034400744:web:3d85fe930922711676f85d",
       measurementId: "G-9H951SCVL0"
     };
-
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
@@ -749,7 +698,7 @@ https://myounguk.github.io/aqua/
     // 3. 상태 관리 변수 및 실시간 리스너 구독 핸들
     let currentUser = null;
     let selectedProgramId = null;
-    let selectedLessonType = "one_on_one"; // "one_on_one" | "group"
+    let selectedLessonType = "one_on_one";
     let selectedScubaLocation = "수영장";
     let selectedNoteTag = "";
     let reservationsForSelectedDate = [];
@@ -758,7 +707,6 @@ https://myounguk.github.io/aqua/
     let selectedWeekdays = [0, 1, 2, 3, 4, 5, 6];
     const ADMIN_PIN = "1234";
 
-    // 실시간 리스너 변수 (기기간 즉각 동기화)
     let unsubscribeDateReservations = null;
     let unsubscribeMyReservations = null;
     let unsubscribeAdminReservations = null;
@@ -777,13 +725,10 @@ https://myounguk.github.io/aqua/
       
       const adminMonthEl = document.getElementById("adminFilterMonth");
       if (adminMonthEl) adminMonthEl.value = `${yyyy}-${mm}`;
-
       const singleDateEl = document.getElementById("blockDateSingle");
       if (singleDateEl) singleDateEl.value = todayStr;
-
       const startDateEl = document.getElementById("blockDateStart");
       if (startDateEl) startDateEl.value = todayStr;
-
       const endDateEl = document.getElementById("blockDateEnd");
       if (endDateEl) endDateEl.value = todayStr;
 
@@ -805,14 +750,12 @@ https://myounguk.github.io/aqua/
       }
     });
 
-    // 5. 뷰 전환 유틸리티 (회원 전용 엄격 가드 적용)
+    // 5. 뷰 전환 유틸리티
     function showView(viewId) {
-      // 비회원 상태에서 예약창이나 프로필 수정창 진입 원천 차단
       if ((viewId === "viewBooking" || viewId === "viewProfileEdit") && !currentUser) {
         alert("회원 등록 또는 기존 회원 조회가 반드시 완료되어야 예약 화면을 이용하실 수 있습니다.");
         viewId = "viewIntro";
       }
-
       const views = ["viewIntro", "viewRegister", "viewLogin", "viewProfileEdit", "viewBooking", "viewAdmin"];
       views.forEach(v => {
         const el = document.getElementById(v);
@@ -829,7 +772,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 🌟 헤더 UI 업데이트 (로그인 정보 + 로그아웃 버튼)
+    // 헤더 UI 업데이트
     function updateHeaderUI() {
       const infoEl = document.getElementById("headerUserInfo");
       if (!infoEl) return;
@@ -850,11 +793,9 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 🌟 로그아웃 처리 함수
+    // 로그아웃 처리
     function handleLogout() {
       if (!confirm("현재 회원 계정에서 로그아웃하시겠습니까?\n로그아웃 후 다른 회원의 등록 또는 조회가 가능합니다.")) return;
-
-      // 실시간 리스너 해제
       if (unsubscribeMyReservations) {
         unsubscribeMyReservations();
         unsubscribeMyReservations = null;
@@ -863,11 +804,9 @@ https://myounguk.github.io/aqua/
         unsubscribeDateReservations();
         unsubscribeDateReservations = null;
       }
-
       localStorage.removeItem("aqua_user");
       currentUser = null;
       selectedProgramId = null;
-
       updateHeaderUI();
       showView("viewIntro");
       alert("로그아웃되었습니다.");
@@ -918,7 +857,6 @@ https://myounguk.github.io/aqua/
       const rangeBox = document.getElementById("blockModeRangeBox");
       const btnSingle = document.getElementById("btnModeSingle");
       const btnRange = document.getElementById("btnModeRange");
-
       if (mode === 'single') {
         singleBox.classList.remove("hidden");
         rangeBox.classList.add("hidden");
@@ -935,7 +873,6 @@ https://myounguk.github.io/aqua/
     function selectBlockReason(reason) {
       const input = document.getElementById("blockReasonInput");
       const chips = document.querySelectorAll(".block-reason-chip");
-
       chips.forEach(c => {
         if (c.getAttribute("data-reason") === reason) {
           c.classList.add("active");
@@ -943,7 +880,6 @@ https://myounguk.github.io/aqua/
           c.classList.remove("active");
         }
       });
-
       if (input) {
         if (reason === "기타") {
           input.value = "";
@@ -989,7 +925,6 @@ https://myounguk.github.io/aqua/
       e.preventDefault();
       const reasonVal = document.getElementById("blockReasonInput").value.trim() || "대학강의";
       let targetDates = [];
-
       if (blockMode === 'single') {
         const singleDate = document.getElementById("blockDateSingle").value;
         if (!singleDate) {
@@ -1000,7 +935,6 @@ https://myounguk.github.io/aqua/
       } else {
         const startDate = document.getElementById("blockDateStart").value;
         const endDate = document.getElementById("blockDateEnd").value;
-
         if (!startDate || !endDate) {
           alert("시작일과 종료일을 모두 입력해주세요.");
           return;
@@ -1013,10 +947,8 @@ https://myounguk.github.io/aqua/
           alert("적용할 요일을 최소 1개 이상 선택해주세요.");
           return;
         }
-
         let cur = new Date(startDate + 'T00:00:00');
         const endDt = new Date(endDate + 'T00:00:00');
-
         while (cur <= endDt) {
           const day = cur.getDay();
           if (selectedWeekdays.includes(day)) {
@@ -1027,17 +959,14 @@ https://myounguk.github.io/aqua/
           }
           cur.setDate(cur.getDate() + 1);
         }
-
         if (targetDates.length === 0) {
           alert("선택하신 기간 내에 지정된 요일에 해당하는 날짜가 없습니다.");
           return;
         }
-
         if (!confirm(`총 ${targetDates.length}개의 날짜를 [${reasonVal}] 사유로 일괄 예약 차단하시겠습니까?`)) {
           return;
         }
       }
-
       try {
         const batch = db.batch();
         targetDates.forEach(dateStr => {
@@ -1048,7 +977,6 @@ https://myounguk.github.io/aqua/
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
         });
-
         await batch.commit();
         alert(`총 ${targetDates.length}개 날짜가 성공적으로 예약 불가일로 지정되었습니다.`);
         renderBlockedDatesTable();
@@ -1059,7 +987,6 @@ https://myounguk.github.io/aqua/
 
     async function removeBlockedDate(dateVal) {
       if (!confirm(`[${dateVal}] 휴무 설정을 해제하고 예약을 다시 활성화하시겠습니까?`)) return;
-
       try {
         await db.collection("blocked_dates").doc(dateVal).delete();
         alert("차단이 해제되었습니다.");
@@ -1087,27 +1014,21 @@ https://myounguk.github.io/aqua/
       const tbody = document.getElementById("adminBlockedDatesTableBody");
       const badge = document.getElementById("blockedCountBadge");
       if (!tbody) return;
-
       try {
         const snap = await db.collection("blocked_dates").get();
         let list = [];
         snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
         list.sort((a, b) => (a.date || a.id).localeCompare(b.date || b.id));
-
         if (badge) badge.innerText = `${list.length}건`;
-
         if (list.length === 0) {
           tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-slate-400">등록된 휴무일/마감일이 없습니다.</td></tr>`;
           return;
         }
-
         const days = ['일', '월', '화', '수', '목', '금', '토'];
-
         tbody.innerHTML = list.map(item => {
           const dStr = item.date || item.id;
           const dt = new Date(dStr + 'T00:00:00');
           const dayName = isNaN(dt.getDay()) ? '' : ` (${days[dt.getDay()]})`;
-
           return `
             <tr class="hover:bg-slate-50 transition">
               <td class="p-3 text-center font-bold text-rose-600 whitespace-nowrap">${dStr}${dayName}</td>
@@ -1135,12 +1056,10 @@ https://myounguk.github.io/aqua/
       const guardianPhone = ensurePhoneFormat(document.getElementById("regGuardianPhone").value.trim());
       const emergencyPhone = ensurePhoneFormat(document.getElementById("regEmergencyPhone").value.trim());
       const voucherType = document.querySelector('input[name="regVoucherType"]:checked').value;
-
       if (!studentName || !guardianName || !guardianPhone || isNaN(age)) {
         alert("필수 항목을 모두 올바르게 입력해주세요.");
         return;
       }
-
       try {
         const docRef = await db.collection("members").add({
           studentName,
@@ -1152,7 +1071,6 @@ https://myounguk.github.io/aqua/
           voucherType,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-
         currentUser = {
           id: docRef.id,
           studentName,
@@ -1163,7 +1081,6 @@ https://myounguk.github.io/aqua/
           emergencyPhone,
           voucherType
         };
-
         localStorage.setItem("aqua_user", JSON.stringify(currentUser));
         updateHeaderUI();
         updateBookingProfileCard();
@@ -1181,19 +1098,16 @@ https://myounguk.github.io/aqua/
       e.preventDefault();
       const studentName = document.getElementById("loginStudentName").value.trim();
       const phoneInput = document.getElementById("loginPhone").value.replace(/[^0-9]/g, '');
-
       if (!studentName || !phoneInput) {
         alert("학생 이름과 연락처를 입력해주세요.");
         return;
       }
-
       try {
         const snap = await db.collection("members").where("studentName", "==", studentName).get();
         if (snap.empty) {
           alert("일치하는 회원 정보를 찾을 수 없습니다. 신규 회원 등록을 진행해주세요.");
           return;
         }
-
         let matched = null;
         snap.forEach(doc => {
           const data = doc.data();
@@ -1203,12 +1117,10 @@ https://myounguk.github.io/aqua/
             matched = { id: doc.id, ...data };
           }
         });
-
         if (!matched) {
           alert("보호자 연락처 정보가 일치하지 않습니다. 다시 확인해주세요.");
           return;
         }
-
         currentUser = matched;
         if (!currentUser.gender) currentUser.gender = "남";
         localStorage.setItem("aqua_user", JSON.stringify(currentUser));
@@ -1241,33 +1153,28 @@ https://myounguk.github.io/aqua/
       document.getElementById("editGuardianName").value = currentUser.guardianName || "";
       document.getElementById("editGuardianPhone").value = currentUser.guardianPhone || "";
       document.getElementById("editEmergencyPhone").value = currentUser.emergencyPhone || "";
-
       if (currentUser.gender === "여") {
         document.getElementById("editGender_f").checked = true;
       } else {
         document.getElementById("editGender_m").checked = true;
       }
-
       if (currentUser.voucherType === "스포츠강좌이용권") {
         document.getElementById("editVoucherType_normal").checked = true;
       } else {
         document.getElementById("editVoucherType_disabled").checked = true;
       }
-
       showView("viewProfileEdit");
     }
 
     async function handleUpdateProfile(e) {
       e.preventDefault();
       if (!currentUser || !currentUser.id) return;
-
       const gender = document.querySelector('input[name="editGender"]:checked')?.value || "남";
       const age = parseInt(document.getElementById("editAge").value, 10);
       const guardianName = document.getElementById("editGuardianName").value.trim();
       const guardianPhone = ensurePhoneFormat(document.getElementById("editGuardianPhone").value.trim());
       const emergencyPhone = ensurePhoneFormat(document.getElementById("editEmergencyPhone").value.trim());
       const voucherType = document.querySelector('input[name="editVoucherType"]:checked').value;
-
       try {
         await db.collection("members").doc(currentUser.id).update({
           gender,
@@ -1277,14 +1184,12 @@ https://myounguk.github.io/aqua/
           emergencyPhone,
           voucherType
         });
-
         currentUser.gender = gender;
         currentUser.age = age;
         currentUser.guardianName = guardianName;
         currentUser.guardianPhone = guardianPhone;
         currentUser.emergencyPhone = emergencyPhone;
         currentUser.voucherType = voucherType;
-
         localStorage.setItem("aqua_user", JSON.stringify(currentUser));
         updateHeaderUI();
         updateBookingProfileCard();
@@ -1299,7 +1204,6 @@ https://myounguk.github.io/aqua/
     async function handleDeleteProfile() {
       if (!currentUser || !currentUser.id) return;
       if (!confirm(`정말로 '${currentUser.studentName}' 회원의 프로필을 완전히 삭제하시겠습니까?`)) return;
-
       try {
         await db.collection("members").doc(currentUser.id).delete();
         localStorage.removeItem("aqua_user");
@@ -1317,18 +1221,15 @@ https://myounguk.github.io/aqua/
     function onDateChange() {
       const dateVal = document.getElementById("selectedDate").value;
       if (!dateVal) return;
-
       const d = new Date(dateVal + 'T00:00:00');
       const days = ['일', '월', '화', '수', '목', '금', '토'];
       const weekStr = days[d.getDay()];
       document.getElementById("dateWeekInfo").innerText = `${dateVal.replace(/-/g, '.')} (${weekStr})`;
-
       const isBlocked = blockedDatesMap.hasOwnProperty(dateVal);
       const alertBox = document.getElementById("blockedDateAlertBox");
       const progSec = document.getElementById("programSectionWrapper");
       const noteSec = document.getElementById("noteSectionWrapper");
       const btnSubmit = document.getElementById("btnSubmitReservation");
-
       if (isBlocked) {
         const reason = blockedDatesMap[dateVal];
         alertBox.classList.remove("hidden");
@@ -1338,7 +1239,6 @@ https://myounguk.github.io/aqua/
         noteSec.classList.add("hidden");
         btnSubmit.classList.add("hidden");
         selectedProgramId = null;
-
         if (unsubscribeDateReservations) {
           unsubscribeDateReservations();
           unsubscribeDateReservations = null;
@@ -1357,7 +1257,6 @@ https://myounguk.github.io/aqua/
         unsubscribeDateReservations = null;
       }
 
-      // 다른 스마트폰에서 예약/취소 시 화면 새로고침 없이 즉시 반영
       unsubscribeDateReservations = db.collection("reservations")
         .where("date", "==", dateVal)
         .onSnapshot(snap => {
@@ -1369,18 +1268,16 @@ https://myounguk.github.io/aqua/
         }, err => {
           console.error("실시간 예약 동기화 오류:", err);
         });
-
       loadMyReservations();
     }
 
-    // 13. 프로그램 슬롯 렌더링 (실명 노출 & 1일 1강습 제약)
+    // 13. 프로그램 슬롯 렌더링
     function renderProgramSlots() {
       const container = document.getElementById("programSlotsContainer");
       const todayNotice = document.getElementById("alreadyBookedTodayNotice");
       const btnSubmit = document.getElementById("btnSubmitReservation");
       if (!container) return;
       container.innerHTML = "";
-
       const myBookingOnDate = currentUser 
         ? reservationsForSelectedDate.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName)
         : null;
@@ -1398,14 +1295,12 @@ https://myounguk.github.io/aqua/
         const count = slotBookings.length;
         const isMyBookingThisSlot = myBookingOnDate && (myBookingOnDate.programId === prog.id);
         const isSelected = (selectedProgramId === prog.id);
-
         let isGroup = false;
         let isOneOnOne = false;
         if (count > 0) {
           isGroup = (slotBookings[0].lessonType === 'group');
           isOneOnOne = !isGroup;
         }
-
         let timeText = prog.defaultTime;
         if (prog.hasLocationOption) {
           timeText = `수영장 10:00~11:50 / 바다 09:00~11:50`;
@@ -1413,7 +1308,6 @@ https://myounguk.github.io/aqua/
             timeText = `수영장 14:00~15:50 / 바다 13:00~15:50`;
           }
         }
-
         let statusBadge = '';
         let membersDetailHtml = '';
         let isClickable = true;
@@ -1429,7 +1323,6 @@ https://myounguk.github.io/aqua/
             </div>
           `;
           isClickable = false;
-
           const allNames = slotBookings.map(b => (b.memberId === currentUser.id ? `${b.studentName}(나)` : b.studentName)).join(', ');
           membersDetailHtml = `
             <div class="mt-2 p-2 bg-blue-100/70 border border-blue-200 rounded-xl text-[11px] text-blue-900 flex items-center justify-between">
@@ -1437,14 +1330,12 @@ https://myounguk.github.io/aqua/
               <span class="text-blue-700 font-bold">${isGroup ? `소그룹 (${count}/3명)` : '1:1 맞춤수업'}</span>
             </div>
           `;
-
         } else if (count === 0) {
           statusBadge = `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg whitespace-nowrap ${isSelected ? 'bg-blue-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">🟢 예약가능 (1:1/1:3)</span>`;
         } else if (isOneOnOne) {
           const reservedName = slotBookings[0].studentName;
           statusBadge = `<span class="shrink-0 text-xs font-semibold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-lg whitespace-nowrap">🎯 1:1 마감</span>`;
           isClickable = false;
-
           membersDetailHtml = `
             <div class="mt-2 p-2 bg-slate-100 rounded-xl text-[11px] text-slate-700 flex items-center justify-between">
               <span>🎯 예약 회원: <b class="text-slate-900">${reservedName}</b></span>
@@ -1483,7 +1374,6 @@ https://myounguk.github.io/aqua/
                     ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500 cursor-pointer'
                     : 'bg-white border-slate-200 hover:border-blue-300 cursor-pointer'))
         }`;
-
         div.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
@@ -1500,16 +1390,13 @@ https://myounguk.github.io/aqua/
           </div>
           ${membersDetailHtml}
         `;
-
         if (!isMyBookingThisSlot) {
           div.onclick = () => {
             if (myBookingOnDate) {
               alert(`하루에 1개 강습만 예약하실 수 있습니다.\n\n다른 시간대로 변경하시려면 현재 예약된 [${myBookingOnDate.programName}] 강습을 먼저 취소해주세요.`);
               return;
             }
-
             if (!isClickable) return;
-
             if (selectedProgramId === prog.id) {
               selectedProgramId = null;
             } else {
@@ -1520,10 +1407,8 @@ https://myounguk.github.io/aqua/
             renderProgramSlots();
           };
         }
-
         container.appendChild(div);
       });
-
       updateLessonTypeOptions();
     }
 
@@ -1533,16 +1418,12 @@ https://myounguk.github.io/aqua/
       const choiceArea = document.getElementById("lessonTypeChoiceArea");
       const joinedArea = document.getElementById("lessonTypeJoinedGroupArea");
       const subText = document.getElementById("lessonTypeSubText");
-
       if (!selectedProgramId) {
         if (wrap) wrap.classList.add("hidden");
         return;
       }
-
       if (wrap) wrap.classList.remove("hidden");
-
       const slotBookings = reservationsForSelectedDate.filter(r => r.programId === selectedProgramId);
-
       if (slotBookings.length === 0) {
         choiceArea.classList.remove("hidden");
         joinedArea.classList.add("hidden");
@@ -1553,7 +1434,6 @@ https://myounguk.github.io/aqua/
         choiceArea.classList.add("hidden");
         joinedArea.classList.remove("hidden");
         subText.innerText = "소그룹 동반 참여 모드";
-
         const count = slotBookings.length;
         document.getElementById("groupVacancyBadge").innerText = `잔여 ${3 - count}자리`;
         const existingNames = slotBookings.map(b => b.studentName).join(', ');
@@ -1565,9 +1445,7 @@ https://myounguk.github.io/aqua/
       selectedLessonType = type;
       const btn11 = document.getElementById("btnLesson_11");
       const btnGroup = document.getElementById("btnLesson_group");
-
       if (!btn11 || !btnGroup) return;
-
       if (type === 'one_on_one') {
         btn11.className = "lesson-type-card active p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-left transition flex flex-col justify-between";
         btnGroup.className = "lesson-type-card p-3 rounded-xl border border-slate-200 bg-white text-left transition flex flex-col justify-between hover:border-slate-300";
@@ -1583,11 +1461,9 @@ https://myounguk.github.io/aqua/
       const btnGroup = document.getElementById("scubaLocationBtnGroup");
       const fixedText = document.getElementById("scubaLocationFixedText");
       if (!box) return;
-
       const prog = PROGRAMS.find(p => p.id === selectedProgramId);
       if (prog && prog.hasLocationOption) {
         box.classList.remove("hidden");
-
         const slotBookings = reservationsForSelectedDate.filter(r => r.programId === selectedProgramId);
         if (slotBookings.length > 0) {
           const fixedLoc = slotBookings[0].location || "수영장";
@@ -1610,7 +1486,6 @@ https://myounguk.github.io/aqua/
       const btnPool = document.getElementById("locBtn_pool");
       const btnSea = document.getElementById("locBtn_sea");
       if (!btnPool || !btnSea) return;
-
       if (loc === "수영장") {
         btnPool.className = "py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-bold transition shadow-sm";
         btnSea.className = "py-2.5 px-3 rounded-xl border border-blue-200 bg-white font-semibold text-blue-800 hover:bg-blue-50 transition";
@@ -1624,7 +1499,6 @@ https://myounguk.github.io/aqua/
     function toggleNoteChip(val) {
       const input = document.getElementById("noteInput");
       const chips = document.querySelectorAll(".note-chip");
-
       if (selectedNoteTag === val) {
         selectedNoteTag = "";
         chips.forEach(c => c.classList.remove("active"));
@@ -1649,7 +1523,7 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 17. 실시간 예약 신청 제출 (회원 검증 필수 & 1일 1강습 제약)
+    // 17. 실시간 예약 신청 제출
     async function submitReservation() {
       if (!currentUser) {
         alert("회원 등록 또는 기존 회원 조회가 완료되어야 예약하실 수 있습니다.");
@@ -1661,36 +1535,29 @@ https://myounguk.github.io/aqua/
         alert("예약 날짜를 선택해주세요.");
         return;
       }
-
       if (blockedDatesMap.hasOwnProperty(dateVal)) {
         alert(`해당 날짜는 [${blockedDatesMap[dateVal]}] 사유로 인해 예약이 불가합니다.`);
         return;
       }
-
       if (!selectedProgramId) {
         alert("원하시는 강습 프로그램을 선택해주세요.");
         return;
       }
-
       const prog = PROGRAMS.find(p => p.id === selectedProgramId);
       const noteText = document.getElementById("noteInput").value.trim() || selectedNoteTag || "없음";
-
       try {
         const snapAllDay = await db.collection("reservations").where("date", "==", dateVal).get();
         const allDayBookings = [];
         snapAllDay.forEach(d => allDayBookings.push({ id: d.id, ...d.data() }));
-
         const alreadyToday = allDayBookings.find(r => r.memberId === currentUser.id || r.studentName === currentUser.studentName);
         if (alreadyToday) {
           alert(`이미 해당 날짜(${dateVal})에 [${alreadyToday.programName}] 강습이 예약되어 있습니다.\n\n스포츠바우처 규정상 1일 1강습만 예약 가능합니다.\n시간 변경을 원하시면 기존 예약을 취소 후 다시 신청해주세요.`);
           return;
         }
-
         const slotBookings = allDayBookings.filter(r => r.programId === selectedProgramId);
         let finalLessonType = selectedLessonType || "one_on_one";
         let location = "전용수영장";
         let classTime = prog.defaultTime;
-
         if (slotBookings.length > 0) {
           const first = slotBookings[0];
           if (first.lessonType !== 'group') {
@@ -1710,13 +1577,10 @@ https://myounguk.github.io/aqua/
             classTime = prog.times[location] || prog.times["수영장"];
           }
         }
-
         const typeLabel = (finalLessonType === 'group') ? "1:3 소그룹 레슨" : "1:1 맞춤 집중수업";
-
         if (!confirm(`[예약 확인]\n• 날짜: ${dateVal}\n• 학생명: ${currentUser.studentName} (${currentUser.gender || '남'})\n• 프로그램: ${prog.name}\n• 수업형태: ${typeLabel}\n• 장소/시간: ${location} (${classTime})\n\n위 내용으로 실시간 예약을 확정하시겠습니까?`)) {
           return;
         }
-
         await db.collection("reservations").add({
           date: dateVal,
           programId: prog.id,
@@ -1735,7 +1599,6 @@ https://myounguk.github.io/aqua/
           note: noteText,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-
         alert(`🎉 [${typeLabel}] 예약이 성공적으로 확정되었습니다!`);
         selectedProgramId = null;
       } catch (err) {
@@ -1748,12 +1611,10 @@ https://myounguk.github.io/aqua/
     function loadMyReservations() {
       const container = document.getElementById("myReservationList");
       if (!container || !currentUser) return;
-
       if (unsubscribeMyReservations) {
         unsubscribeMyReservations();
         unsubscribeMyReservations = null;
       }
-
       unsubscribeMyReservations = db.collection("reservations")
         .where("memberId", "==", currentUser.id)
         .onSnapshot(snap => {
@@ -1761,17 +1622,14 @@ https://myounguk.github.io/aqua/
             container.innerHTML = `<p class="text-slate-400 py-2 text-center text-xs">예약된 내역이 없습니다.</p>`;
             return;
           }
-
           let list = [];
           snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
           list.sort((a, b) => b.date.localeCompare(a.date));
-
           container.innerHTML = list.map(r => {
             const isGroup = (r.lessonType === 'group');
             const typeBadge = isGroup 
               ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[11px]">1:3 소그룹</span>`
               : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[11px]">1:1 단독</span>`;
-
             return `
               <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
                 <div>
@@ -1809,17 +1667,14 @@ https://myounguk.github.io/aqua/
       const el = document.getElementById("kakaoGuideText");
       return el ? el.innerText.trim() : "";
     }
-
     function openKakaoGuideModal() {
       const modal = document.getElementById("modalKakaoGuide");
       if (modal) modal.classList.remove("hidden");
     }
-
     function closeKakaoGuideModal() {
       const modal = document.getElementById("modalKakaoGuide");
       if (modal) modal.classList.add("hidden");
     }
-
     async function shareKakaoGuide() {
       const text = getKakaoGuideMessage();
       if (navigator.share) {
@@ -1836,7 +1691,6 @@ https://myounguk.github.io/aqua/
         copyKakaoGuideText();
       }
     }
-
     function copyKakaoGuideText() {
       const text = getKakaoGuideMessage();
       if (navigator.clipboard && window.isSecureContext) {
@@ -1847,7 +1701,6 @@ https://myounguk.github.io/aqua/
         fallbackCopyText(text);
       }
     }
-
     function fallbackCopyText(text) {
       const textArea = document.createElement("textarea");
       textArea.value = text;
@@ -1875,7 +1728,6 @@ https://myounguk.github.io/aqua/
         alert("관리자 비밀번호가 일치하지 않습니다.");
       }
     }
-
     function exitAdmin() {
       if (unsubscribeAdminReservations) {
         unsubscribeAdminReservations();
@@ -1883,7 +1735,6 @@ https://myounguk.github.io/aqua/
       }
       goHome();
     }
-
     function switchAdminTab(tab) {
       const tabRes = document.getElementById("adminTabReservations");
       const tabMem = document.getElementById("adminTabMembers");
@@ -1891,15 +1742,12 @@ https://myounguk.github.io/aqua/
       const btnRes = document.getElementById("tabBtnReservations");
       const btnMem = document.getElementById("tabBtnMembers");
       const btnBlk = document.getElementById("tabBtnBlockedDates");
-
       tabRes.classList.add("hidden");
       tabMem.classList.add("hidden");
       tabBlk.classList.add("hidden");
-
       btnRes.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
       btnMem.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
       btnBlk.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
-
       if (tab === "reservations") {
         tabRes.classList.remove("hidden");
         btnRes.className = "py-2.5 rounded-xl bg-white text-blue-600 shadow-sm transition";
@@ -1915,17 +1763,15 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 21. 관리자 예약 목록 실시간 구독 (성별 표기 반영)
+    // 21. 관리자 예약 목록 실시간 구독
     function loadAdminReservations() {
       const monthVal = document.getElementById("adminFilterMonth").value;
       const tbody = document.getElementById("adminReservationTableBody");
       if (!tbody) return;
-
       if (unsubscribeAdminReservations) {
         unsubscribeAdminReservations();
         unsubscribeAdminReservations = null;
       }
-
       unsubscribeAdminReservations = db.collection("reservations").onSnapshot(snap => {
         let list = [];
         snap.forEach(doc => {
@@ -1934,20 +1780,16 @@ https://myounguk.github.io/aqua/
             list.push({ id: doc.id, ...d });
           }
         });
-
         list.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-
         if (list.length === 0) {
           tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">해당 월에 등록된 예약 내역이 없습니다.</td></tr>`;
           return;
         }
-
         tbody.innerHTML = list.map(r => {
           const isGroup = (r.lessonType === 'group');
           const typeBadge = isGroup 
             ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">1:3 소그룹</span>`
             : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">1:1 단독</span>`;
-
           return `
             <tr class="hover:bg-slate-50/80 transition">
               <td class="p-3 text-center font-bold text-slate-800 whitespace-nowrap">${r.date}</td>
@@ -1987,23 +1829,20 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    // 22. 관리자 회원 명단 로드 (성별 표기 반영)
+    // 22. 관리자 회원 명단 로드
     async function loadAdminMembers() {
       const tbody = document.getElementById("adminMemberTableBody");
       if (!tbody) return;
       tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">회원 명단을 불러오는 중...</td></tr>`;
-
       try {
         const snap = await db.collection("members").get();
         if (snap.empty) {
           tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">등록된 회원이 없습니다.</td></tr>`;
           return;
         }
-
         let list = [];
         snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
         list.sort((a, b) => (a.studentName || "").localeCompare(b.studentName || ""));
-
         tbody.innerHTML = list.map(m => `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="p-3 text-left whitespace-nowrap">
@@ -2049,14 +1888,11 @@ https://myounguk.github.io/aqua/
             list.push({ id: doc.id, ...d });
           }
         });
-
         if (list.length === 0) {
           alert("다운로드할 예약 데이터가 없습니다.");
           return;
         }
-
         list.sort((a, b) => a.date.localeCompare(b.date));
-
         const rows = list.map((d, idx) => {
           const isGroup = (d.lessonType === 'group');
           let fellows = "";
@@ -2066,7 +1902,6 @@ https://myounguk.github.io/aqua/
               .map(item => item.studentName)
               .join(", ");
           }
-
           return {
             "연번": idx + 1,
             "이용일자": d.date || "",
@@ -2085,7 +1920,6 @@ https://myounguk.github.io/aqua/
             "지도강사참고사항": d.note || ""
           };
         });
-
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "예약및쿠폰사용내역");
@@ -2111,12 +1945,10 @@ https://myounguk.github.io/aqua/
             "비상연락처": d.emergencyPhone || ""
           });
         });
-
         if (rows.length === 0) {
           alert("다운로드할 회원 데이터가 없습니다.");
           return;
         }
-
         rows.sort((a, b) => a["학생명"].localeCompare(b["학생명"]));
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
@@ -2131,7 +1963,6 @@ https://myounguk.github.io/aqua/
     async function resetAllReservations() {
       if (!confirm("⚠️ [경고] 등록된 모든 실시간 예약 데이터가 영구 삭제됩니다.\n계속하시겠습니까?")) return;
       if (prompt("확인을 위해 '예약초기화'를 입력하세요:") !== "예약초기화") return;
-
       try {
         const snap = await db.collection("reservations").get();
         const batch = db.batch();
@@ -2146,7 +1977,6 @@ https://myounguk.github.io/aqua/
     async function resetAllMembers() {
       if (!confirm("⚠️ [경고] 등록된 모든 회원 명부 데이터가 영구 삭제됩니다.\n계속하시겠습니까?")) return;
       if (prompt("확인을 위해 '회원초기화'를 입력하세요:") !== "회원초기화") return;
-
       try {
         const snap = await db.collection("members").get();
         const batch = db.batch();
@@ -2158,6 +1988,36 @@ https://myounguk.github.io/aqua/
         alert("초기화 실패: " + err.message);
       }
     }
-     </script>
+
+    // 25. 안드로이드 홈 바로가기(PWA) 설치 제어 스크립트
+    let deferredPrompt = null;
+    const btnInstallApp = document.getElementById("btnInstallApp");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    if (btnInstallApp) {
+      btnInstallApp.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === "accepted") {
+            alert("바탕화면에 바로가기 앱이 추가되었습니다!");
+          }
+          deferredPrompt = null;
+        } else {
+          // 브라우저 팝업이 미지원되거나 이미 유도된 환경을 위한 친절한 수동 안내
+          alert("스마트폰 인터넷 창의 메뉴(⋮ 또는 ≡)를 누르신 후\n[홈 화면에 추가] 또는 [앱 설치]를 눌러주시면 바탕화면에 바로가기 아이콘이 생깁니다!");
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      alert("수중운동 예약 앱이 홈 화면에 성공적으로 설치되었습니다!");
+      deferredPrompt = null;
+    });
+  </script>
 </body>
 </html>
