@@ -1,19 +1,19 @@
 {
-  "name": "수중운동교실 예약",
+  "name": "수중운동 실시간 예약",
   "short_name": "수중운동",
-  "description": "스포츠바우처 수중(재활)운동 교실 실시간 예약 시스템",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "https://img.icons8.com/color/192/swimming.png",
+      "src": "logo.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "https://img.icons8.com/color/512/swimming.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
