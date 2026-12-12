@@ -769,7 +769,18 @@ https://myounguk.github.io/aqua/
     });
 
     // 5. 뷰 전환 유틸리티
-    
+    function showView(viewId) {
+      if ((viewId === "viewBooking" || viewId === "viewProfileEdit") && !currentUser) {
+        alert("회원 등록 또는 기존 회원 조회가 반드시 완료되어야 예약 화면을 이용하실 수 있습니다.");
+        viewId = "viewIntro";
+      }
+      const views = ["viewIntro", "viewRegister", "viewLogin", "viewProfileEdit", "viewBooking", "viewAdmin"];
+      views.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.style.display = (v === viewId) ? "block" : "none";
+      });
+      window.scrollTo(0, 0);
+    }
 // 화면 전환 함수
 function showView(viewId) {
   // 모든 뷰 숨김 처리
