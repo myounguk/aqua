@@ -44,28 +44,37 @@
     .block-reason-chip.active { background-color: #e11d48 !important; color: #ffffff !important; border-color: #e11d48 !important; font-weight: 700; }
     .lesson-type-card.active { border-color: #2563eb !important; background-color: #eff6ff !important; ring-width: 2px; --tw-ring-color: #2563eb; }
 
-    /* [일반 모드] 가로로 스마트폰을 기울여도 옆으로 흉하게 늘어나지 않고 단단한 세로 앱 프레임(440px) 유지 */
-    @media screen and (orientation: landscape) {
-      body:not(.admin-active) header > div,
-      body:not(.admin-active) main,
-      body:not(.admin-active) footer {
-        max-width: 440px !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
+    /* 기본 상태에서 가로모드 알림창 숨김 */
+    #landscapeNotice { display: none; }
+
+    /* [일반 모드] 스마트폰을 가로로 돌렸을 때(높이 550px 이하) 회전 방지 안내창 강제 표시 */
+    @media screen and (orientation: landscape) and (max-height: 550px) {
+      body:not(.admin-active) #landscapeNotice {
+        display: flex !important;
       }
     }
 
-    /* [관리자 모드] 관리자가 접속하면 시원하게 가로 화면 전체(최대 1024px)로 넓어져 표와 명단을 편하게 조회 */
+    /* [관리자 모드] 관리자가 접속하면 가로 회전을 허용하고 표를 넓게(100%) 확장 */
     body.admin-active header > div,
     body.admin-active main,
     body.admin-active footer {
-      max-width: 1024px !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
+      max-width: 100% !important;
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- ================= 가로 회전 방지 안내 오버레이 (일반 모드 전용) ================= -->
+  <div id="landscapeNotice" class="fixed inset-0 z-[99999] bg-slate-900/95 text-white flex-col items-center justify-center p-6 text-center backdrop-blur-md">
+    <div class="w-16 h-16 mb-4 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center text-3xl animate-bounce border border-blue-500/30">
+      📱
+    </div>
+    <h3 class="text-lg font-bold mb-2">세로 화면에 최적화된 앱입니다</h3>
+    <p class="text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">
+      원활하고 편리한 예약을 위해<br/>
+      스마트폰을 <strong class="text-blue-400 font-bold underline decoration-blue-400">세로로 세워주세요.</strong>
+    </p>
+  </div>
 
   <!-- ================= TOP HEADER ================= -->
   <header id="appHeader" class="bg-blue-600 text-white shadow-md sticky top-0 z-40">
@@ -789,28 +798,26 @@ https://myounguk.github.io/aqua/
       }
     });
 
-    // 5. 뷰 전환 유틸리티 (단 하나로 통합된 안전 함수)
-    const VIEWS = ["viewIntro", "viewRegister", "viewLogin", "viewProfileEdit", "viewBooking", "viewAdmin"];
+    // 5. 뷰 전환 함수 (단 1개로 완벽 통합)
+    const ALL_VIEWS = ["viewIntro", "viewRegister", "viewLogin", "viewProfileEdit", "viewBooking", "viewAdmin"];
     function showView(viewId) {
       if ((viewId === "viewBooking" || viewId === "viewProfileEdit") && !currentUser) {
         alert("회원 등록 또는 기존 회원 조회가 반드시 완료되어야 예약 화면을 이용하실 수 있습니다.");
         viewId = "viewIntro";
       }
 
-      VIEWS.forEach(v => {
-        const el = document.getElementById(v);
+      ALL_VIEWS.forEach(id => {
+        const el = document.getElementById(id);
         if (el) {
-          if (v === viewId) {
+          if (id === viewId) {
             el.classList.remove("hidden");
-            el.style.display = "block";
           } else {
             el.classList.add("hidden");
-            el.style.display = "none";
           }
         }
       });
 
-      // 관리자 모드 여부에 따라 레이아웃 자동 확장
+      // 관리자 화면 여부에 따른 가로 확장 제어
       if (viewId === 'viewAdmin') {
         document.body.classList.add('admin-active');
       } else {
@@ -897,7 +904,7 @@ https://myounguk.github.io/aqua/
           blockedDatesMap[d.date || doc.id] = d.reason || "센터 휴무";
         });
         const bookView = document.getElementById("viewBooking");
-        if (bookView && bookView.style.display !== "none") {
+        if (bookView && !bookView.classList.contains("hidden")) {
           onDateChange();
         }
       }, err => console.error("휴무일 실시간 구독 오류:", err));
