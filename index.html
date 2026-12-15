@@ -29,6 +29,7 @@
   <!-- Firebase JS SDK (v10 compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <style>
     * { font-family: "Pretendard JP", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; box-sizing: border-box; }
@@ -732,6 +733,24 @@ https://myounguk.github.io/aqua/
     }
     const db = firebase.firestore();
 
+    // 1-1. 익명 인증 (무인증 직접 접근 차단)
+    //      보안 규칙이 request.auth != null 을 요구하므로, Firestore 읽기/쓰기 전에 익명 로그인을 먼저 확보합니다.
+    const auth = firebase.auth();
+    let authReady = null;
+    function ensureAuth() {
+      if (auth.currentUser) return Promise.resolve(auth.currentUser);
+      if (!authReady) {
+        authReady = auth.signInAnonymously()
+          .then(cred => cred.user)
+          .catch(err => {
+            authReady = null;
+            console.error("익명 인증 실패:", err);
+            throw err;
+          });
+      }
+      return authReady;
+    }
+
     // 2. 프로그램 데이터 정의
     const PROGRAMS = [
       { id: "p1", name: "수중(재활)운동 - 오전", tag: "재활/오전", hasLocationOption: false, defaultTime: "10:00 ~ 11:50" },
@@ -759,6 +778,13 @@ https://myounguk.github.io/aqua/
 
     // 4. 초기화 및 진입점
     document.addEventListener("DOMContentLoaded", async () => {
+      // 인증(익명 로그인)이 끝난 뒤에 Firestore 구독을 시작합니다.
+      try {
+        await ensureAuth();
+      } catch (e) {
+        console.error("인증 실패 - 초기화는 계속 진행합니다:", e);
+      }
+
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -1298,7 +1324,13 @@ https://myounguk.github.io/aqua/
       }
     }
 
-    function onDateChange() {
+    async function onDateChange() {
+      try {
+        await ensureAuth();
+      } catch (e) {
+        console.error("인증 실패:", e);
+      }
+
       const dateVal = document.getElementById("selectedDate").value;
       if (!dateVal) return;
 
